@@ -2,6 +2,7 @@
       "name": "Replicate Figma Design in React",
       "version": "0.1.0",
       "private": true,
+      "type": "module",
       "dependencies": {
             "@headlessui/react": "^2.2.9",
             "@radix-ui/react-accordion": "^1.2.3",
