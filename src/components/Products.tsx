@@ -1,35 +1,47 @@
-import React from "react";
-import Card from "./Card";
-import { products } from "../data/productsData";
+import { products } from "../data/products";
+import { ProductCard } from "./ProductCard";
+import { motion } from "motion/react";
 
 export function Products() {
   return (
-    <section className="bg-white py-24 md:py-32">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-        <div className="text-center mb-16">
-          <h2 className="font-['Lexend'] text-[#4e2f1b] text-4xl md:text-6xl font-semibold mb-4">
-            Our Products
-          </h2>
-          <p className="font-['Golos_Text'] text-[#8c8379] text-lg md:text-xl">
-            Discover our premium selection of healthy snacks
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {products.map((product) => (
-            <Card
-              key={product.id}
-              image={product.image}
-              name={product.name}
-              routing={`/products/${product.slug}`}
-              product={product}
-              price={product.price}
-              originalPrice={product.originalPrice}
+    <section className="relative w-full py-20 md:py-32 bg-[#fbf2e7]" id="products-section">
+      <div className="max-w-7xl mx-auto px-6 text-center mb-16 relative z-10">
+        <motion.h2 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="font-['Lexend'] text-[#a4481b] text-5xl md:text-[80px] font-semibold leading-tight mb-4"
+        >
+          Our Products
+        </motion.h2>
+        <motion.p 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.1 }}
+          className="font-['Golos_Text'] text-[#8c8379] text-lg max-w-2xl mx-auto"
+        >
+          Discover our range of healthy and delicious makhana snacks
+        </motion.p>
+      </div>
+      
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
+        {products.map((product, index) => (
+          <motion.div
+            key={product.id}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: index * 0.1 }}
+            className="w-full flex justify-center"
+          >
+            <ProductCard 
+              product={product} 
+              btnText="View Details"
             />
-          ))}
-        </div>
+          </motion.div>
+        ))}
       </div>
     </section>
   );
 }
-

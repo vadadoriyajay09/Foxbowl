@@ -1,680 +1,474 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import {
-  Disclosure,
-  DisclosureButton,
-  DisclosurePanel,
-  Tab,
-  TabGroup,
-  TabList,
-  TabPanel,
-  TabPanels,
-} from "@headlessui/react";
-import { FaAmazon, FaMinus, FaPlus, FaRegHeart, FaHeart, FaStar } from "react-icons/fa";
-import { SiFlipkart } from "react-icons/si";
-import { products } from "../data/productsData";
-import Card from "./Card";
-import { buildGalleryMedia } from "../utils/product";
+import React, { useEffect, useState } from "react";
+import { Link, useRoute } from "wouter";
+import { products } from "../data/products";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-
-function classNames(...classes: string[]) {
-  return classes.filter(Boolean).join(" ");
-}
+import { ArrowLeft, Star, ExternalLink, CheckCircle2, Leaf, Package, Info, Heart, Shield, Clock, UtensilsCrossed, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
 
 export function ProductDetails() {
-  const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const [quantity, setQuantity] = useState(1);
-  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
-  const [isInWishlist, setIsInWishlist] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [review, setReview] = useState({ details: "", rating: 1 });
-
-  // Find product by slug
-  const product = useMemo(() => {
-    return products.find((p) => p.slug === slug);
-  }, [slug]);
-
-  // Get related products (excluding current product)
-  const relatedProducts = useMemo(() => {
-    return products.filter((p) => p.id !== product?.id).slice(0, 4);
-  }, [product]);
-
-  // Build gallery images
-  const galleryImages = useMemo(() => {
-    if (product) {
-      const gallery = buildGalleryMedia(product);
-      return gallery.length > 0 
-        ? gallery.map(item => ({ src: item.src, alt: product.name, id: item.src }))
-        : product.image ? [{ src: product.image, alt: product.name, id: product.image }] : [];
-    }
-    return [];
-  }, [product]);
-
-  // Calculate average rating
-  const averageRating = useMemo(() => {
-    if (product?.reviews && Array.isArray(product.reviews) && product.reviews.length > 0) {
-      const totalRating = product.reviews.reduce((acc, review) => acc + (review.rating || 0), 0);
-      return totalRating / product.reviews.length;
-    }
-    return 0;
-  }, [product]);
-
-  const reviews = product?.reviews || [];
+  const [match, params] = useRoute("/product/:id");
+  const productId = params?.id;
+  const product = products.find((p) => p.id === productId);
+  const [selectedImage, setSelectedImage] = useState(0);
+  const galleryImages = product?.gallery || [product?.image].filter(Boolean) as string[];
 
   useEffect(() => {
-    if (!product && slug) {
-      // Product not found, redirect to home
-      navigate("/");
-    }
     window.scrollTo(0, 0);
-  }, [product, slug, navigate]);
-
-  const incrementQuantity = () => {
-    setQuantity((prev) => prev + 1);
-  };
-
-  const decrementQuantity = () => {
-    setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
-  };
-
-  const handleWishlistToggle = () => {
-    setIsInWishlist(!isInWishlist);
-    // In a real app, you would call an API here
-  };
-
-  const handleAddToCart = () => {
-    // In a real app, you would add to cart here
-    alert(`Added ${quantity} ${product?.name} to cart!`);
-  };
-
-  const handleReview = () => {
-    setShowModal(true);
-  };
-
-  const SubmitReview = () => {
-    if (!review.details.trim()) {
-      alert("Please write your review.");
-      return;
-    }
-
-    if (review.details.trim().length < 10) {
-      alert("Please write at least 10 characters for your review.");
-      return;
-    }
-
-    // In a real app, you would submit the review here
-    alert("Review submitted successfully!");
-    setReview({ details: "", rating: 1 });
-    setShowModal(false);
-  };
-
-  const calculateDiscountPercent = (originalPrice: string, discountPrice: string) => {
-    if (!originalPrice || !discountPrice) return 0;
-    const original = parseFloat(originalPrice.replace(/[₹,\s]/g, '')) || 0;
-    const discount = parseFloat(discountPrice.replace(/[₹,\s]/g, '')) || 0;
-    if (original > 0 && discount < original) {
-      return Math.round(((original - discount) / original) * 100);
-    }
-    return 0;
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "";
-    const options: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString("en-US", options);
-  };
+  }, [productId]);
 
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600">Product not found</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#fbf2e7] flex-col gap-4">
+        <h2 className="text-2xl font-bold text-[#4e2f1b]">Product not found</h2>
+        <Link href="/">
+          <button className="text-[#df6f29] underline hover:text-[#c65e1e]">Back to Home</button>
+        </Link>
       </div>
     );
   }
 
-  // Get pricing from product data
-  const price = product.originalPrice || product.price || "₹ 250";
-  const discountPrice = product.price || product.discount_Price || "₹ 200";
-  const discountPercent = calculateDiscountPercent(price, discountPrice);
-
-  // Build product details
-  const productDetails = [
-    {
-      name: "Product Details",
-      items: [
-        `Brand: FX BOWL`,
-        `Weight: 200g`,
-        `Type: Organic Makhana`,
-        `Speciality: 100% Organic`,
-      ],
-    },
-    {
-      name: "Key Benefits",
-      items: product.benefits || [],
-    },
-  ];
-
   return (
-    <div className="min-h-screen w-full bg-white font-['Golos_Text'] text-[#4e2f1b] overflow-x-hidden">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Lexend:wght@600&display=swap');
-      `}</style>
+    <div className="min-h-screen bg-[#fbf2e7] font-['Golos_Text']">
       <Navbar />
-      <main className="mx-auto max-w-7xl sm:px-6 sm:pt-[160px] lg:px-8 pb-16">
-        <div className="mx-auto max-w-2xl lg:max-w-none">
-          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12">
-            {/* Image gallery */}
-            <TabGroup className="flex flex-col-reverse lg:sticky top-20 left-0">
-              <div className="mx-auto mt-6 hidden w-full max-w-2xl sm:block lg:max-w-none">
-                <TabList className="grid grid-cols-4 gap-4">
-                  {galleryImages.map((image) => {
-                    const isVideo = /\.(mp4|webm|ogg)$/i.test(image.src);
-                    return (
-                      <Tab
-                        key={image.id}
-                        className="group relative flex cursor-pointer items-center justify-center rounded-lg bg-white text-sm font-medium uppercase text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black transition-all duration-200 border-2 border-transparent hover:border-gray-300"
-                      >
-                        <span className="sr-only">{image.alt}</span>
-                        <span className="absolute inset-0 overflow-hidden rounded-lg border border-gray-200 relative">
-                          {isVideo ? (
-                            <>
-                              <video
-                                src={image.src}
-                                className="h-full w-full object-cover object-center"
-                                muted
-                                playsInline
-                                preload="metadata"
-                              />
-                              <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
-                                <svg
-                                  className="w-8 h-8 text-white drop-shadow-lg"
-                                  fill="currentColor"
-                                  viewBox="0 0 24 24"
-                                  xmlns="http://www.w3.org/2000/svg"
-                                >
-                                  <path d="M8 5v14l11-7z" />
-                                </svg>
-                              </div>
-                            </>
-                          ) : (
-                            <img
-                              alt={image.alt}
-                              src={image.src}
-                              className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
-                              onError={(e) => {
-                                e.currentTarget.src = 'https://via.placeholder.com/200x200?text=Image+Not+Found';
-                              }}
-                            />
-                          )}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-transparent ring-offset-2 group-data-[selected]:ring-black transition-all duration-200"
-                        />
-                      </Tab>
-                    );
-                  })}
-                </TabList>
-              </div>
-
-              <TabPanels>
-                {galleryImages.map((image, i) => (
-                  <TabPanel key={i}>
-                    <div className="aspect-square w-full overflow-hidden rounded-lg bg-gray-100 shadow-lg">
-                      {/\.(mp4|webm|ogg)$/i.test(image.src) ? (
-                        <video
-                          src={image.src}
-                          autoPlay
-                          muted
-                          loop
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <img
-                          alt={image.alt}
-                          src={image.src}
-                          className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                          onError={(e) => {
-                            e.currentTarget.src = 'https://via.placeholder.com/400x400?text=No+Image';
-                          }}
-                        />
-                      )}
-                    </div>
-                  </TabPanel>
-                ))}
-              </TabPanels>
-            </TabGroup>
-
-            {/* Product info */}
-            <div className="mt-10 px-4 sm:mt-16 sm:px-0 lg:mt-0">
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 leading-tight">
-                {product.name}
-              </h1>
-
-              <div className="mt-4">
-                <h2 className="sr-only">Product information</h2>
-                <div className="flex items-baseline gap-4 flex-wrap">
-                  <p className="text-2xl tracking-tight text-gray-400 line-through">
-                    {price}
-                  </p>
-                  <p className="text-4xl font-bold tracking-tight text-gray-900">
-                    {discountPrice}
-                  </p>
-                  {discountPercent > 0 && (
-                    <span className="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
-                      Save {discountPercent}%
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Reviews */}
-              <div className="mt-6 flex items-center gap-3">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <FaStar
-                      key={star}
-                      aria-hidden="true"
-                      className={classNames(
-                        averageRating >= star
-                          ? "text-yellow-400"
-                          : "text-gray-300",
-                        "h-5 w-5 shrink-0 transition-colors"
-                      )}
-                    />
-                  ))}
-                </div>
-                <p className="text-sm font-medium text-gray-600">
-                  {averageRating > 0 ? averageRating.toFixed(1) : "0.0"} ({reviews.length} {reviews.length === 1 ? 'review' : 'reviews'})
-                </p>
-              </div>
-
-              <div className="mt-8">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Description</h3>
-                <div className="relative">
-                  <div
-                    className={`text-base text-gray-700 leading-relaxed prose prose-sm max-w-none transition-all duration-300 ${
-                      !isDescriptionExpanded 
-                        ? "line-clamp-3 overflow-hidden" 
-                        : ""
-                    }`}
-                  >
-                    {product.description}
-                  </div>
-                  {product.description && (
-                    <button
-                      type="button"
-                      onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
-                      className="mt-2 text-sm font-semibold text-green-600 hover:text-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 rounded px-2 py-1 transition-colors duration-200 inline-block"
-                    >
-                      {isDescriptionExpanded ? "Read less" : "Read more"}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <label htmlFor="quantity" className="block text-sm font-semibold text-gray-900 mb-3">
-                  Quantity
-                </label>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={decrementQuantity}
-                    className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled={quantity <= 1}
-                  >
-                    <FaMinus className="h-4 w-4" />
-                  </button>
-                  <input
-                    id="quantity"
-                    type="number"
-                    className="h-12 w-24 rounded-lg border-2 border-gray-300 text-center text-lg font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all duration-200"
-                    value={quantity}
-                    onChange={(e) => {
-                      const val = Math.max(1, Number(e.target.value) || 1);
-                      setQuantity(val);
-                    }}
-                    min="1"
-                  />
-                  <button
-                    type="button"
-                    onClick={incrementQuantity}
-                    className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 transition-all duration-200"
-                  >
-                    <FaPlus className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="mt-10 space-y-4">
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    className="flex flex-1 items-center justify-center rounded-lg border border-transparent bg-black px-8 py-4 text-base font-semibold text-white hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
-                  >
-                    Add to Cart
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleReview}
-                    className="flex flex-1 items-center justify-center rounded-lg border-2 border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all duration-200"
-                  >
-                    Add Review
-                  </button>
-                </div>
-                <div className="flex items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleWishlistToggle}
-                    className={`flex h-12 w-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all duration-200 ${
-                      isInWishlist ? "text-red-500 border-red-300 hover:border-red-400" : ""
-                    }`}
-                    title={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
-                  >
-                    {isInWishlist ? (
-                      <FaHeart aria-hidden="true" className="h-5 w-5" />
-                    ) : (
-                      <FaRegHeart aria-hidden="true" className="h-5 w-5" />
-                    )}
-                    <span className="sr-only">{isInWishlist ? "Remove from wishlist" : "Add to wishlist"}</span>
-                  </button>
-                  {product.amazonUrl && (
-                    <button
-                      type="button"
-                      onClick={() => window.open(product.amazonUrl, '_blank')}
-                      className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white text-gray-700 hover:bg-black hover:text-white hover:border-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black transition-all duration-200"
-                      title="Buy on Amazon"
-                    >
-                      <FaAmazon className="h-6 w-6" />
-                    </button>
-                  )}
-                  {product.flipkartUrl && (
-                    <button
-                      type="button"
-                      onClick={() => window.open(product.flipkartUrl, '_blank')}
-                      className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-gray-300 bg-white text-gray-700 hover:bg-black hover:text-white hover:border-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black transition-all duration-200"
-                      title="Buy on Flipkart"
-                    >
-                      <SiFlipkart className="h-6 w-6" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <section aria-labelledby="details-heading" className="mt-12">
-                <h2 id="details-heading" className="sr-only">
-                  Additional details
-                </h2>
-                <div className="divide-y divide-gray-200 border-t border-gray-200">
-                  {productDetails.map((detail) => (
-                    <Disclosure key={detail.name} as="div">
-                      {({ open }) => (
-                        <>
-                          <h3>
-                            <DisclosureButton className="group relative flex w-full items-center justify-between py-6 text-left transition-colors duration-200 hover:bg-gray-50 rounded-lg px-2 -mx-2">
-                              <span className="text-base font-semibold text-gray-900">
-                                {detail.name}
-                              </span>
-                              <span className="ml-6 flex items-center">
-                                {open ? (
-                                  <FaMinus
-                                    className="block h-5 w-5 text-gray-600 group-hover:text-gray-900 transition-colors"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <FaPlus
-                                    className="block h-5 w-5 text-gray-400 group-hover:text-gray-600 transition-colors"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                              </span>
-                            </DisclosureButton>
-                          </h3>
-                          <DisclosurePanel className="pb-6 px-2">
-                            <ul className="space-y-2 text-sm text-gray-700">
-                              {detail.items.map((item, idx) => (
-                                <li key={idx} className="flex items-start">
-                                  <span className="mr-2 text-gray-400">•</span>
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </DisclosurePanel>
-                        </>
-                      )}
-                    </Disclosure>
-                  ))}
-                </div>
-              </section>
-            </div>
-          </div>
+      
+      <main className="pt-32 pb-20">
+        {/* Back Button */}
+        <div className="max-w-7xl mx-auto px-6 mb-12">
+          <Link href="/">
+            <motion.button 
+              whileHover={{ x: -5 }}
+              className="flex items-center gap-2 text-[#8c8379] hover:text-[#4e2f1b] transition-colors"
+            >
+              <ArrowLeft size={20} />
+              <span>Back to Products</span>
+            </motion.button>
+          </Link>
         </div>
 
-        {/* Customer Reviews Section */}
-        <section
-          aria-labelledby="reviews-heading"
-          className="mt-20 border-t border-gray-200 pt-16 px-4 sm:px-0"
-        >
-          <div className="flex items-center justify-between mb-8">
-            <h2 id="reviews-heading" className="text-3xl font-bold text-gray-900">
-              Customer Reviews
-            </h2>
-            {reviews.length > 0 && (
-              <button
-                onClick={handleReview}
-                className="hidden sm:flex items-center justify-center rounded-lg border-2 border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all duration-200"
-              >
-                Write a Review
-              </button>
-            )}
-          </div>
-          <div className="mt-6 space-y-6">
-            {reviews.length > 0 ? (
-              reviews.map((reviewItem, index) => (
-                <div
-                  key={index}
-                  className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow duration-200"
-                >
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="flex-shrink-0">
-                      <img
-                        className="h-14 w-14 rounded-full object-cover border-2 border-gray-200"
-                        src="https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
-                        alt="Reviewer"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <FaStar
-                              key={i}
-                              className={classNames(
-                                (reviewItem.rating || 0) > i
-                                  ? "text-yellow-400"
-                                  : "text-gray-300",
-                                "h-4 w-4"
-                              )}
-                            />
-                          ))}
-                        </div>
-                        <span className="text-sm font-semibold text-gray-900">
-                          Customer
-                        </span>
-                      </div>
-                      <p className="text-base text-gray-700 leading-relaxed">
-                        {reviewItem.comment || "No comment provided"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-12 text-center">
-                <p className="text-base text-gray-600 mb-4">
-                  No reviews yet. Be the first to review this product!
-                </p>
-                <button
-                  onClick={handleReview}
-                  className="inline-flex items-center justify-center rounded-lg border-2 border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all duration-200"
-                >
-                  Write the First Review
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Related Products Section */}
-        <section
-          aria-labelledby="related-heading"
-          className="mt-20 border-t border-gray-200 py-16 px-4 sm:px-0"
-        >
-          <h2
-            id="related-heading"
-            className="text-3xl font-bold text-gray-900 mb-10"
+        {/* Hero Section - Full Width Image Gallery & Product Info */}
+        <section className="max-w-7xl mx-auto px-6 mb-20">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
           >
-            You might also like
-          </h2>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 xl:gap-8">
-            {relatedProducts.map((productItem) => (
-              <div key={productItem.id} className="transform transition-transform duration-200 hover:-translate-y-1">
-                <Card
-                  image={productItem.image}
-                  name={productItem.name}
-                  routing={`/products/${productItem.slug}`}
-                  product={productItem}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
+            <div className="grid lg:grid-cols-2 gap-16">
+              {/* Image Gallery */}
+              <div className="space-y-6">
+                {/* Main Image */}
+                <div className="relative rounded-[24px] overflow-hidden bg-gradient-to-br from-[#fbf2e7] to-[#e3cba8]/30 aspect-square group">
+                  <motion.img 
+                    key={selectedImage}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5 }}
+                    src={galleryImages[selectedImage]} 
+                    alt={`${product.name} - Image ${selectedImage + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </div>
 
-      {/* Review Modal */}
-      {showModal && (
-        <div 
-          className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex justify-center items-center z-50 p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowModal(false);
-            }
-          }}
-        >
-          <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-200">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">Share Your Experience</h2>
-                <p className="text-sm mt-1">Help others by sharing your honest review</p>
-              </div>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full p-1.5 transition-all duration-200"
-                aria-label="Close modal"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="mb-6">
-              <label className="block text-sm font-semibold text-gray-900 mb-3">
-                Rate this product <span className="text-red-500">*</span>
-              </label>
-              <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl">
-                {[1, 2, 3, 4, 5].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    className={`transition-all duration-200 hover:scale-125 active:scale-110 ${
-                      review.rating >= num 
-                        ? "text-yellow-400 transform scale-110" 
-                        : "text-gray-300 hover:text-yellow-200"
-                    }`}
-                    onClick={() =>
-                      setReview((prev) => ({ ...prev, rating: num }))
-                    }
-                    aria-label={`Rate ${num} star${num > 1 ? 's' : ''}`}
-                  >
-                    <FaStar className="h-10 w-10" />
-                  </button>
-                ))}
-                {review.rating > 0 && (
-                  <span className="ml-3 text-sm font-medium text-gray-700">
-                    {review.rating === 1 && "Poor"}
-                    {review.rating === 2 && "Fair"}
-                    {review.rating === 3 && "Good"}
-                    {review.rating === 4 && "Very Good"}
-                    {review.rating === 5 && "Excellent"}
-                  </span>
+                {/* Thumbnail Gallery */}
+                {galleryImages.length > 1 && (
+                  <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                    {galleryImages.slice(0, 12).map((img, index) => (
+                      <motion.button
+                        key={index}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => setSelectedImage(index)}
+                        className={`relative rounded-xl overflow-hidden aspect-square border-2 transition-all ${
+                          selectedImage === index 
+                            ? 'border-[#df6f29] ring-2 ring-[#df6f29]/30 shadow-md' 
+                            : 'border-transparent hover:border-gray-300'
+                        }`}
+                      >
+                        <img 
+                          src={img} 
+                          alt={`Thumbnail ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </motion.button>
+                    ))}
+                  </div>
                 )}
               </div>
-            </div>
 
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2">
-                <label htmlFor="review-text" className="block text-sm font-semibold text-gray-900">
-                  Write your review <span className="text-red-500">*</span>
-                </label>
-                <span className={`text-xs ${
-                  review.details.length > 500 
-                    ? "text-red-500" 
-                    : review.details.length > 300 
-                    ? "text-yellow-500" 
-                    : "text-gray-400"
-                }`}>
-                  {review.details.length} / 1000
-                </span>
+              {/* Product Information */}
+              <div className="flex flex-col justify-center">
+                {/* Tagline */}
+                {product.tagline && (
+                  <p className="text-[#df6f29] text-lg font-medium mb-4 italic">
+                    {product.tagline}
+                  </p>
+                )}
+
+                {/* Title */}
+                <h1 className="font-['Lexend'] text-[#4e2f1b] text-4xl md:text-5xl font-bold mb-3 leading-tight">
+                  {product.name}
+                </h1>
+                
+                <p className="text-[#df6f29] text-xl font-semibold mb-6">
+                  {product.subtitle}
+                </p>
+
+                {/* Rating */}
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="flex items-center text-yellow-400 gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star key={star} fill="currentColor" size={18} />
+                    ))}
+                  </div>
+                  <span className="text-gray-500 text-sm">(120+ Reviews)</span>
+                  <span className="bg-[#e8f5e9] text-[#1f683e] px-3 py-1 rounded-full text-xs font-bold uppercase">
+                    In Stock
+                  </span>
+                </div>
+
+                {/* Description */}
+                <p className="text-[#664d3a] leading-relaxed text-lg mb-8">
+                  {product.fullDescription || product.description}
+                </p>
+
+                {/* Quick Info */}
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                  {product.weight && (
+                    <div className="flex items-center gap-3 text-[#664d3a] bg-[#fbf2e7] p-4 rounded-xl">
+                      <Package size={22} className="text-[#df6f29]" />
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1">Weight</p>
+                        <p className="font-semibold">{product.weight}</p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 text-[#664d3a] bg-[#fbf2e7] p-4 rounded-xl">
+                    <Leaf size={22} className="text-[#df6f29]" />
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Certification</p>
+                      <p className="font-semibold">100% Organic</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Marketplace Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <a 
+                    href={product.amazonUrl} 
+                    target="_blank" 
+                    rel="noreferrer"
+                    className="flex-1"
+                  >
+                    <motion.button 
+                      whileHover={{ scale: 1.02, y: -2 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="w-full bg-[#FF9900] hover:bg-[#E88900] text-white font-semibold py-4 px-8 rounded-full flex items-center justify-center gap-2 transition-all shadow-lg"
+                    >
+                      <ExternalLink size={20} />
+                      Buy on Amazon
+                    </motion.button>
+                  </a>
+                  <a 
+                    href={product.flipkartUrl} 
+                    target="_blank" 
+                    rel="noreferrer"
+                    className="flex-1"
+                  >
+                    <motion.button 
+                      whileHover={{ scale: 1.02, y: -2 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="w-full bg-[#2874F0] hover:bg-[#1E5FCC] text-white font-semibold py-4 px-8 rounded-full flex items-center justify-center gap-2 transition-all shadow-lg"
+                    >
+                      <ExternalLink size={20} />
+                      Buy on Flipkart
+                    </motion.button>
+                  </a>
+                </div>
               </div>
-              <textarea
-                id="review-text"
-                className="w-full p-4 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all duration-200 resize-none text-gray-900 placeholder-gray-400"
-                rows={6}
-                placeholder="Share your experience with this product... What did you like? What could be improved?"
-                value={review.details}
-                maxLength={1000}
-                onChange={(e) =>
-                  setReview((prev) => ({ ...prev, details: e.target.value }))
-                }
-              />
-              <p className="text-xs mt-2">
-                Minimum 10 characters required
-              </p>
             </div>
+          </motion.div>
+        </section>
 
-            <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-gray-200">
-              <button
-                className="px-6 py-3 bg-gray-100 text-gray-800 rounded-xl font-semibold hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all duration-200 order-2 sm:order-1"
-                onClick={() => {
-                  setReview({ details: "", rating: 1 });
-                  setShowModal(false);
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                className={`px-6 py-3 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 order-1 sm:order-2 ${
-                  review.details.trim().length >= 10 && review.rating > 0
-                    ? "bg-black text-white hover:bg-gray-800 focus:ring-black"
-                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
-                onClick={SubmitReview}
-                disabled={review.details.trim().length < 10 || review.rating === 0}
-              >
-                Submit Review
-              </button>
+        {/* Product Story / Overview Section */}
+        <section className="max-w-7xl mx-auto px-6 mb-20">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
+          >
+            <div className="grid lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-6">
+                  Our Story
+                </h2>
+                <p className="text-[#664d3a] leading-relaxed text-lg mb-4">
+                  At FoxBowl, we believe that healthy snacking should never compromise on taste. Our Classic Roasted Makhana represents years of tradition, carefully preserved and enhanced with modern quality standards.
+                </p>
+                <p className="text-[#664d3a] leading-relaxed text-lg mb-4">
+                  Each makhana is handpicked from the finest farms, ensuring only the best quality reaches your table. We use traditional roasting methods combined with Himalayan Pink Salt, creating a snack that's both nutritious and delicious.
+                </p>
+                <p className="text-[#664d3a] leading-relaxed text-lg">
+                  Our commitment to purity means no artificial preservatives, no added colors, and no compromise on quality. Every bite delivers the authentic taste of premium makhana, just as nature intended.
+                </p>
+              </div>
+              <div className="relative rounded-[24px] overflow-hidden aspect-square">
+                <motion.img 
+                  src={galleryImages[2] || galleryImages[0]} 
+                  alt="Premium Makhana"
+                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                />
+              </div>
             </div>
+          </motion.div>
+        </section>
+
+        {/* Key Benefits Section */}
+        {product.benefits && product.benefits.length > 0 && (
+          <section className="max-w-7xl mx-auto px-6 mb-20">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
+            >
+              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-10 flex items-center gap-3">
+                <Heart className="text-[#df6f29]" size={32} />
+                Key Benefits
+              </h2>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {product.benefits.map((benefit, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="flex items-start gap-3 p-5 bg-[#fbf2e7] rounded-xl"
+                  >
+                    <CheckCircle2 className="text-[#1f683e] flex-shrink-0 mt-0.5" size={22} />
+                    <p className="text-[#664d3a] font-medium leading-relaxed">{benefit}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </section>
+        )}
+
+        {/* Best Consumption Moments */}
+        <section className="max-w-7xl mx-auto px-6 mb-20">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
+          >
+            <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-10 flex items-center gap-3">
+              <UtensilsCrossed className="text-[#df6f29]" size={32} />
+              Perfect For Every Moment
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                { icon: Clock, title: "Daily Snacking", desc: "A healthy alternative to processed snacks, perfect for mid-day cravings" },
+                { icon: Sparkles, title: "Fasting Periods", desc: "Light and nutritious, ideal for maintaining energy during fasting" },
+                { icon: Package, title: "Travel Companion", desc: "Convenient packaging makes it perfect for on-the-go snacking" },
+                { icon: Heart, title: "Wellness Journey", desc: "Supports your health goals with natural, protein-rich nutrition" }
+              ].map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="text-center p-6 bg-[#fbf2e7] rounded-xl"
+                >
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white flex items-center justify-center text-[#df6f29]">
+                    <item.icon size={28} />
+                  </div>
+                  <h3 className="font-semibold text-[#4e2f1b] mb-2 text-lg">{item.title}</h3>
+                  <p className="text-[#664d3a] text-sm leading-relaxed">{item.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </section>
+
+        {/* Nutrition & Ingredients Grid */}
+        <section className="max-w-7xl mx-auto px-6 mb-20">
+          <div className="grid lg:grid-cols-2 gap-12">
+            {/* Nutrition Facts */}
+            {product.nutrition && product.nutrition.length > 0 && (
+              <motion.div 
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
+              >
+                <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8">
+                  Nutrition Highlights
+                </h2>
+                <div className="space-y-4">
+                  {product.nutrition.map((item, index) => (
+                    <div key={index} className="flex justify-between items-center py-4 border-b border-gray-100 last:border-0">
+                      <span className="text-[#664d3a] font-medium text-lg">{item.label}</span>
+                      <span className="text-[#4e2f1b] font-bold text-lg">{item.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* Ingredients & Sourcing */}
+            <motion.div 
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
+            >
+              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8 flex items-center gap-3">
+                <Leaf className="text-[#df6f29]" size={28} />
+                Ingredients & Sourcing
+              </h2>
+              <div className="space-y-6">
+                {product.ingredients && (
+                  <div>
+                    <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Ingredients</h3>
+                    <p className="text-[#8c8379] leading-relaxed">{product.ingredients}</p>
+                  </div>
+                )}
+                <div>
+                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Sourcing</h3>
+                  <p className="text-[#8c8379] leading-relaxed">
+                    Our makhana is sourced directly from trusted farms that follow organic farming practices. 
+                    We ensure traceability and quality at every step, from farm to your table.
+                  </p>
+                </div>
+                {product.origin && (
+                  <div>
+                    <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Origin</h3>
+                    <p className="text-[#8c8379]">{product.origin}</p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        </section>
+
+        {/* Storage & Quality Assurance */}
+        <section className="max-w-7xl mx-auto px-6 mb-20">
+          <div className="grid lg:grid-cols-2 gap-12">
+            {/* Storage & Shelf Life */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
+            >
+              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8 flex items-center gap-3">
+                <Package className="text-[#df6f29]" size={28} />
+                Storage & Shelf Life
+              </h2>
+              <div className="space-y-6">
+                {product.storage && (
+                  <div>
+                    <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Storage Instructions</h3>
+                    <p className="text-[#8c8379] leading-relaxed">{product.storage}</p>
+                  </div>
+                )}
+                <div>
+                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Shelf Life</h3>
+                  <p className="text-[#8c8379] leading-relaxed">
+                    Best before 12 months from date of manufacture when stored properly. 
+                    Once opened, consume within 30 days for optimal freshness and crunch.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Quality & Safety Assurance */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
+            >
+              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8 flex items-center gap-3">
+                <Shield className="text-[#df6f29]" size={28} />
+                Quality & Safety
+              </h2>
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Quality Standards</h3>
+                  <p className="text-[#8c8379] leading-relaxed mb-4">
+                    Every batch undergoes rigorous quality checks to ensure you receive only the finest makhana. 
+                    We maintain strict hygiene standards throughout our production process.
+                  </p>
+                  <ul className="space-y-2">
+                    {[
+                      "100% Organic Certified",
+                      "No Artificial Preservatives",
+                      "Hygienically Processed",
+                      "Quality Tested"
+                    ].map((item, index) => (
+                      <li key={index} className="flex items-center gap-2 text-[#8c8379]">
+                        <CheckCircle2 className="text-[#1f683e] flex-shrink-0" size={18} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Brand</h3>
+                  <p className="text-[#8c8379]">FoxBowl</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Image Showcase Section */}
+        <section className="max-w-7xl mx-auto px-6 mb-20">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
+          >
+            <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-10 text-center">
+              Premium Quality, Every Time
+            </h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {[galleryImages[4], galleryImages[5], galleryImages[6]].filter(Boolean).map((img, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="relative rounded-[20px] overflow-hidden aspect-square group"
+                >
+                  <img 
+                    src={img} 
+                    alt={`Premium Makhana ${index + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </section>
+      </main>
 
       <Footer />
     </div>
   );
 }
-

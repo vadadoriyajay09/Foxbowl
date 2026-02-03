@@ -1,10 +1,12 @@
-import imgLogoFooter from "figma:asset/88e70dffd1185c6204f153c06c5c609ce26d9ffa.png";
+import React from "react";
+// @ts-ignore - Vite handles image imports at runtime
+import imgLogoFooter from "../assets/11c8490849972ab430944aaec78275952ec2ee7b.png";
 
 function FooterColumn({ title, links }: { title?: string; links: string[] }) {
   return (
     <div className="flex flex-col gap-5">
       {title && (
-        <h4 className="font-['Golos_Text'] font-semibold text-[15px] text-[#837a76]">
+        <h4 className="font-['Golos_Text'] font-semibold text-[15px] text-white">
           {title}
         </h4>
       )}
@@ -13,7 +15,7 @@ function FooterColumn({ title, links }: { title?: string; links: string[] }) {
           <a
             key={link}
             href="#"
-            className="font-['Golos_Text'] font-normal text-[16px] text-[#837a76] hover:text-[#4e2f1b] transition-colors"
+            className="font-['Golos_Text'] font-normal text-[16px] text-[#f1d9c3] hover:text-[#f7c59b] transition-colors"
           >
             {link}
           </a>
@@ -25,8 +27,8 @@ function FooterColumn({ title, links }: { title?: string; links: string[] }) {
 
 export function Footer() {
   return (
-    <footer className="bg-[#fef2e1] pt-24 pb-16 px-6 md:px-12 lg:px-24">
-      <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24">
+    <footer className="bg-[#4e2f1b] pt-24 pb-16 px-6 md:px-12 lg:px-24" id="contact">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24">
         
         {/* Logo Column */}
         <div className="flex flex-col gap-10 shrink-0">
@@ -37,7 +39,7 @@ export function Footer() {
                 className="w-full h-full object-contain"
              />
           </div>
-          <div className="font-['Golos_Text'] text-[#837a76] text-[16px] leading-tight">
+          <div className="font-['Golos_Text'] text-[#f1d9c3] text-[16px] leading-tight">
             <p className="mb-1">© 2026 FoxBowl, Inc.</p>
             <p>All rights reserved.</p>
           </div>

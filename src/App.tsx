@@ -1,13 +1,44 @@
-import React from "react";
-import { Routes, Route } from "react-router-dom";
-import { Home } from "./components/Home";
+import { Route, Switch } from "wouter";
+import { Navbar } from "./components/Navbar";
+import { Hero } from "./components/Hero";
+import { About } from "./components/About";
+import { Products } from "./components/Products";
+import { Seasonal } from "./components/Seasonal";
+import { Favorites } from "./components/Favorites";
+import { Catering } from "./components/Catering";
+import { Dining } from "./components/Dining";
+import { Footer } from "./components/Footer";
 import { ProductDetails } from "./components/ProductDetails";
+
+function LandingPage() {
+  return (
+    <>
+      <Navbar />
+      <Hero />
+      <About />
+      <Products />
+      <Seasonal />
+      <Favorites />
+      <Catering />
+      {/* <Dining /> */}
+      <Footer />
+    </>
+  );
+}
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/products/:slug" element={<ProductDetails />} />
-    </Routes>
+    <div className="min-h-screen w-full bg-white font-['Golos_Text'] text-[#4e2f1b] overflow-x-hidden">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Lexend:wght@600&display=swap');
+      `}</style>
+      
+      <Switch>
+        <Route path="/" component={LandingPage} />
+        <Route path="/product/:id" component={ProductDetails} />
+        {/* Fallback */}
+        <Route component={LandingPage} />
+      </Switch>
+    </div>
   );
 }

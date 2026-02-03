@@ -12,6 +12,9 @@ export default {
           foreground: '#fff',
         },
       },
+      aspectRatio: {
+        'square': '1 / 1',
+      },
     },
   },
   plugins: [],

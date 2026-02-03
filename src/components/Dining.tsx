@@ -1,28 +1,31 @@
-import imgSection7 from "figma:asset/12be3a828e728947aead52c9bea2b11d28d965d1.png";
-import imgAboutBg from "figma:asset/427bb364a0bdc3d539b25fc2765cd3b17918564a.png";
+import { motion } from "motion/react";
 
 export function Dining() {
   return (
     <section className="relative w-full h-[600px] md:h-[868px] overflow-hidden flex items-center">
       {/* Main Background Image */}
-      <img 
-        src={imgSection7} 
-        alt="Dining Background" 
-        className="absolute inset-0 w-full h-full object-cover z-0"
-      />
+      <motion.div 
+         initial={{ scale: 1.1 }}
+         whileInView={{ scale: 1 }}
+         transition={{ duration: 1.5 }}
+         className="absolute inset-0 z-0"
+      >
+        <img 
+          src="https://images.unsplash.com/photo-1636406205882-ed4fdc2d39d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb3p5JTIwY2FmZSUyMGhlYWx0aHklMjBmb29kJTIwYm93bCUyMGFlc3RoZXRpY3xlbnwxfHx8fDE3NzAxNDMxMjR8MA&ixlib=rb-4.1.0&q=80&w=1080" 
+          alt="Dining Background" 
+          className="w-full h-full object-cover brightness-[0.6]"
+        />
+      </motion.div>
 
-      {/* Overlay Texture Image - with opacity as per figma */}
-      <div className="absolute inset-0 z-10 opacity-40 pointer-events-none">
-         <img 
-            src={imgAboutBg} 
-            alt="Texture Overlay" 
-            className="w-full h-full object-cover"
-         />
-      </div>
-
-      <div className="relative z-20 max-w-[1440px] mx-auto px-6 md:px-12 w-full">
-         <div className="max-w-xl">
-            <h2 className="font-['Lexend'] text-[#fdf6ec] text-5xl md:text-[69px] font-semibold mb-8 drop-shadow-md">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 md:px-12 w-full">
+         <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="max-w-xl"
+         >
+            <h2 className="font-['Lexend'] text-[#fdf6ec] text-5xl md:text-[69px] font-semibold mb-8 drop-shadow-lg">
               Dine with Us
             </h2>
             <p className="font-['Golos_Text'] text-[#f8dcbf] text-lg md:text-[20px] font-medium leading-loose mb-10 drop-shadow-md">
@@ -30,10 +33,14 @@ export function Dining() {
               where the flavors of the season and the warmth of our ambiance 
               come together to create a culinary haven.
             </p>
-            <button className="bg-[#fef0db] hover:bg-white text-[#776958] font-semibold text-lg px-12 py-4 rounded-full transition-colors shadow-lg">
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="bg-[#fef0db] hover:bg-white text-[#776958] font-semibold text-lg px-12 py-4 rounded-full transition-colors shadow-xl"
+            >
               Reserve
-            </button>
-         </div>
+            </motion.button>
+         </motion.div>
       </div>
     </section>
   );
