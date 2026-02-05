@@ -18,7 +18,7 @@ function LandingPage() {
       <About />
       <Products />
       <Seasonal />
-      <Favorites />
+      {/* <Favorites /> */}
       <Catering />
       {/* <Dining /> */}
       <Footer />

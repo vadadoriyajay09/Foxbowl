@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import aboutImage from "../assets/homepage/about.png";
 
 export function About() {
   return (
@@ -45,7 +46,7 @@ export function About() {
             viewport={{ once: true }}
             transition={{ duration: 1, ease: "easeOut" }}
             whileHover={{ rotate: 5, scale: 1.05 }}
-            src="https://crunchique.com/cdn/shop/articles/IMG_0129.jpg?v=1749996951" 
+            src={aboutImage}
             alt="About FoxBowl Bowl" 
             className="w-full max-w-[500px] mx-auto object-cover rounded-3xl shadow-2xl" 
           />

@@ -1,22 +1,50 @@
-import { motion } from "motion/react";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import cateringImage from "../assets/homepage/8.jpg";
+import cateringImage2 from "../assets/homepage/6.png";
+import cateringImage3 from "../assets/homepage/7.png";
+
+const backgroundImages = [
+  cateringImage,
+  cateringImage2,
+  cateringImage3,
+];
 
 export function Catering() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % backgroundImages.length);
+    }, 5000); // Change slide every 5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <section className="relative w-full h-[600px] md:h-[700px] overflow-hidden">
-      <motion.div 
-         initial={{ scale: 1.1 }}
-         whileInView={{ scale: 1 }}
-         transition={{ duration: 1.5 }}
-         className="absolute inset-0"
-      >
-        <img 
-          src="https://scienceindiamag.in/wp-content/uploads/2025/04/1440px-Foxnut_Makhana_-_Nawada_District_-_Bihar_-_1.jpg" 
-          alt="Catering Background" 
-          className="w-full h-full object-cover brightness-75"
-        />
-      </motion.div>
+      {/* Background Image Slider */}
+      <div className="absolute inset-0">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentSlide}
+            initial={{ opacity: 0, scale: 1.1 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 1.5, ease: "easeInOut" }}
+            className="absolute inset-0"
+          >
+            <img 
+              src={backgroundImages[currentSlide]} 
+              alt={`Catering Background ${currentSlide + 1}`} 
+              className="w-full h-full object-cover brightness-75"
+            />
+          </motion.div>
+        </AnimatePresence>
+      </div>
       
-      <div className="absolute inset-0 flex items-center justify-start md:justify-center px-6 md:px-12">
+      {/* Static Card Overlay */}
+      <div className="absolute inset-0 flex items-center justify-start md:justify-center px-6 md:px-12 z-10">
         <div className="max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="md:col-start-1 md:pl-16 pt-20 md:pt-0">
                <motion.div 

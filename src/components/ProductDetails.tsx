@@ -205,13 +205,13 @@ export function ProductDetails() {
                   Our Story
                 </h2>
                 <p className="text-[#664d3a] leading-relaxed text-lg mb-4">
-                  At FoxBowl, we believe that healthy snacking should never compromise on taste. Our Classic Roasted Makhana represents years of tradition, carefully preserved and enhanced with modern quality standards.
+                Makhana represents years of tradition, carefully preserved and enhanced with modern quality standards.
                 </p>
                 <p className="text-[#664d3a] leading-relaxed text-lg mb-4">
-                  Each makhana is handpicked from the finest farms, ensuring only the best quality reaches your table. We use traditional roasting methods combined with Himalayan Pink Salt, creating a snack that's both nutritious and delicious.
+                Each makhana is handpicked from the finest farms, ensuring only the best quality reaches your table. we creating a snack that's both nutritious and delicious.
                 </p>
                 <p className="text-[#664d3a] leading-relaxed text-lg">
-                  Our commitment to purity means no artificial preservatives, no added colors, and no compromise on quality. Every bite delivers the authentic taste of premium makhana, just as nature intended.
+                Our commitment to purity means no artificial preservatives, no added colors, and no compromise on quality. Every bite delivers the authentic taste of premium makhana, just as nature intended.
                 </p>
               </div>
               <div className="relative rounded-[24px] overflow-hidden aspect-square">
@@ -226,7 +226,7 @@ export function ProductDetails() {
         </section>
 
         {/* Key Benefits Section */}
-        {product.benefits && product.benefits.length > 0 && (
+        {/* {product.benefits && product.benefits.length > 0 && (
           <section className="max-w-7xl mx-auto px-6 mb-20">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
@@ -256,10 +256,10 @@ export function ProductDetails() {
               </div>
             </motion.div>
           </section>
-        )}
+        )} */}
 
         {/* Best Consumption Moments */}
-        <section className="max-w-7xl mx-auto px-6 mb-20">
+        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -295,12 +295,11 @@ export function ProductDetails() {
               ))}
             </div>
           </motion.div>
-        </section>
+        </section> */}
 
         {/* Nutrition & Ingredients Grid */}
-        <section className="max-w-7xl mx-auto px-6 mb-20">
+        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
           <div className="grid lg:grid-cols-2 gap-12">
-            {/* Nutrition Facts */}
             {product.nutrition && product.nutrition.length > 0 && (
               <motion.div 
                 initial={{ opacity: 0, x: -20 }}
@@ -323,7 +322,6 @@ export function ProductDetails() {
               </motion.div>
             )}
 
-            {/* Ingredients & Sourcing */}
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -358,12 +356,11 @@ export function ProductDetails() {
               </div>
             </motion.div>
           </div>
-        </section>
+        </section> */}
 
         {/* Storage & Quality Assurance */}
-        <section className="max-w-7xl mx-auto px-6 mb-20">
+        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
           <div className="grid lg:grid-cols-2 gap-12">
-            {/* Storage & Shelf Life */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -391,8 +388,6 @@ export function ProductDetails() {
                 </div>
               </div>
             </motion.div>
-
-            {/* Quality & Safety Assurance */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -432,10 +427,10 @@ export function ProductDetails() {
               </div>
             </motion.div>
           </div>
-        </section>
+        </section> */}
 
         {/* Image Showcase Section */}
-        <section className="max-w-7xl mx-auto px-6 mb-20">
+        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -465,7 +460,7 @@ export function ProductDetails() {
               ))}
             </div>
           </motion.div>
-        </section>
+        </section> */}
       </main>
 
       <Footer />

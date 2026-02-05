@@ -1,3 +1,4 @@
+import React from "react";
 import { Link } from "wouter";
 import { Product } from "../data/products";
 import { motion } from "motion/react";
@@ -13,10 +14,12 @@ export function ProductCard({ product, btnText }: ProductCardProps) {
       whileHover={{ y: -10 }}
       className={`relative flex flex-col items-center p-6 rounded-[20px] ${product.bgColor} shadow-lg w-full max-w-[350px] mx-auto min-h-[450px] overflow-hidden`}
     >
-      {/* Brand Label Top Left */}
-      <div className="absolute top-6 left-6 bg-[#1f683e] text-white text-[10px] px-2 py-1 font-bold rounded z-10">
-        FOX BOWL
-      </div>
+      {/* Weight Label Top Left */}
+      {product.weight && (
+        <div className="absolute top-6 left-6 bg-[#1f683e] text-white text-[10px] px-2 py-1 font-bold rounded z-10">
+          {product.weight}
+        </div>
+      )}
 
       {/* Product Image */}
       <div className="flex-1 flex items-center justify-center w-full mb-6 mt-8">
@@ -36,12 +39,6 @@ export function ProductCard({ product, btnText }: ProductCardProps) {
         <h3 className="font-['Lexend'] text-[#462d1d] text-2xl font-medium">
           {product.name}
         </h3>
-        
-        <div className="flex flex-col items-center">
-          <span className="font-['Golos_Text'] text-[#8c8379] text-sm font-medium">
-            {product.subtitle}
-          </span>
-        </div>
       </div>
 
       {/* Button */}

@@ -1,5 +1,6 @@
 import React from "react";
 import { motion } from "motion/react";
+import seasonalImage from "../assets/homepage/5.png";
 
 export function Seasonal() {
   return (
@@ -17,9 +18,9 @@ export function Seasonal() {
              <motion.img 
                whileHover={{ scale: 1.1 }}
                transition={{ duration: 0.6 }}
-               src="https://traditionallymodernfood.com/wp-content/uploads/2020/06/roasted-makhana-recipe-4-flavors-107.jpeg" 
+               src={seasonalImage}
                alt="Seasonal Specialties" 
-               className="w-full h-[500px] object-cover"
+               className="w-full h-[650px] object-cover object-top"
              />
            </div>
         </motion.div>

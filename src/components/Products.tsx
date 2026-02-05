@@ -25,7 +25,7 @@ export function Products() {
         </motion.p>
       </div>
       
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
+      <div className="max-w-7xl mx-auto px-6 flex gap-15 justify-center">
         {products.map((product, index) => (
           <motion.div
             key={product.id}
@@ -33,7 +33,7 @@ export function Products() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: index * 0.1 }}
-            className="w-full flex justify-center"
+            className=" flex justify-center"
           >
             <ProductCard 
               product={product} 
