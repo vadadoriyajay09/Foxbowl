@@ -3,7 +3,10 @@ import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // @ts-ignore - Vite handles image imports at runtime
-import banner1 from "../assets/banner/1.png";
+// import banner1 from "../assets/banner/1.png";
+import banner1 from "../assets/banner/1.1.png";
+
+// import banner1 from "../assets/banner/foxbowl1929_913.png";
 // @ts-ignore
 import banner2 from "../assets/banner/2.png";
 // @ts-ignore
@@ -34,15 +37,15 @@ export function Hero() {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   // Auto-play functionality
-  useEffect(() => {
-    if (!isAutoPlaying) return;
+  // useEffect(() => {
+  //   if (!isAutoPlaying) return;
     
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000); // Change slide every 5 seconds
+  //   const interval = setInterval(() => {
+  //     setCurrentSlide((prev) => (prev + 1) % slides.length);
+  //   }, 5000); // Change slide every 5 seconds
 
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  //   return () => clearInterval(interval);
+  // }, [isAutoPlaying]);
 
   const goToSlide = (index: number) => {
     setCurrentSlide(index);
@@ -63,8 +66,8 @@ export function Hero() {
   };
 
   return (
-    <section className="relative w-full h-screen overflow-hidden">
-      {/* Slider Container */}
+    <section className="relative w-full mt-[97px] h-[calc(100vh-97px)] overflow-hidden" data-section="home">
+      {/* Slider Container - height accounts for 97px header so 1920×1080 image displays correctly */}
       <div className="relative w-full h-full">
         <AnimatePresence mode="wait">
           <motion.div
@@ -75,12 +78,12 @@ export function Hero() {
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="absolute inset-0"
           >
-            {/* Background Image */}
+            {/* Background Image - object-cover fills screen; 1920×1080 assets show full with no bars on 16:9 */}
             <div className="absolute inset-0 z-0 flex items-center justify-center bg-black">
               <motion.img
                 src={slides[currentSlide].image}
                 alt={`Banner ${slides[currentSlide].id}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full"
                 initial={{ scale: 1.1 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 1.5, ease: "easeOut" }}

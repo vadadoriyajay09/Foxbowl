@@ -1,8 +1,19 @@
 import React from "react";
+import { useLocation } from "wouter";
 // @ts-ignore - Vite handles image imports at runtime
 import imgLogoFooter from "../assets/11c8490849972ab430944aaec78275952ec2ee7b.png";
 
-function FooterColumn({ title, links }: { title?: string; links: string[] }) {
+type FooterLink = { label: string; sectionId?: string };
+
+function FooterColumn({
+  title,
+  links,
+  onNavClick,
+}: {
+  title?: string;
+  links: FooterLink[];
+  onNavClick: (sectionId: string) => void;
+}) {
   return (
     <div className="flex flex-col gap-5">
       {title && (
@@ -11,23 +22,57 @@ function FooterColumn({ title, links }: { title?: string; links: string[] }) {
         </h4>
       )}
       <div className="flex flex-col gap-4">
-        {links.map((link) => (
-          <a
-            key={link}
-            href="#"
-            className="font-['Golos_Text'] font-normal text-[16px] text-[#f1d9c3] hover:text-[#f7c59b] transition-colors"
-          >
-            {link}
-          </a>
-        ))}
+        {links.map((link) =>
+          link.sectionId != null ? (
+            <button
+              key={link.label}
+              type="button"
+              onClick={() => onNavClick(link.sectionId!)}
+              className="font-['Golos_Text'] font-normal text-[16px] text-[#f1d9c3] hover:text-[#f7c59b] transition-colors text-left"
+            >
+              {link.label}
+            </button>
+          ) : (
+            <span
+              key={link.label}
+              className="font-['Golos_Text'] font-normal text-[16px] text-[#f1d9c3]/70"
+            >
+              {link.label}
+            </span>
+          )
+        )}
       </div>
     </div>
   );
 }
 
 export function Footer() {
+  const [location, setLocation] = useLocation();
+
+  const handleNavClick = (sectionId: string) => {
+    if (sectionId === "home") {
+      if (location !== "/") {
+        setLocation("/");
+        setTimeout(() => document.documentElement.scrollTo({ top: 0, behavior: "smooth" }), 100);
+      } else {
+        document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+    const scrollToSection = () => {
+      const el = document.querySelector(`[data-section="${sectionId}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    };
+    if (location !== "/") {
+      setLocation("/");
+      setTimeout(scrollToSection, 100);
+    } else {
+      scrollToSection();
+    }
+  };
+
   return (
-    <footer className="bg-[#4e2f1b] pt-24 pb-16 px-6 md:px-12 lg:px-24" id="contact">
+    <footer className="bg-[#4e2f1b] pt-24 pb-16 px-6 md:px-12 lg:px-24" data-section="contact">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 lg:gap-24">
         
         {/* Logo Column */}
@@ -47,17 +92,35 @@ export function Footer() {
 
         {/* Links Group */}
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
-           <FooterColumn 
+           <FooterColumn
              title="Quick Links"
-             links={["Home", "About", "Menu", "Contact"]}
+             onNavClick={handleNavClick}
+             links={[
+               { label: "Home", sectionId: "home" },
+               { label: "About", sectionId: "about" },
+               { label: "Menu", sectionId: "products-section" },
+               { label: "Contact", sectionId: "contact" },
+             ]}
            />
-           <FooterColumn 
+           <FooterColumn
              title="Explore More"
-             links={["Catering", "Events", "Recipes", "Blog"]}
+             onNavClick={handleNavClick}
+             links={[
+               { label: "Catering", sectionId: "catering" },
+               { label: "Events", sectionId: "catering" },
+               { label: "Recipes", sectionId: "products-section" },
+               { label: "Blog" },
+             ]}
            />
-           <FooterColumn 
+           <FooterColumn
              title="Stay Connected"
-             links={["Facebook", "Instagram", "Twitter", "LinkedIn"]}
+             onNavClick={handleNavClick}
+             links={[
+               { label: "Facebook" },
+               { label: "Instagram" },
+               { label: "Twitter" },
+               { label: "LinkedIn" },
+             ]}
            />
         </div>
 

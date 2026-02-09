@@ -17,28 +17,32 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleNavClick = (hash: string) => {
+  const handleNavClick = (sectionId: string) => {
     setIsMobileMenuOpen(false);
+    if (sectionId === "home" || sectionId === "#") {
+      if (location !== "/") setLocation("/");
+      setTimeout(() => document.documentElement.scrollTo({ top: 0, behavior: "smooth" }), location !== "/" ? 100 : 0);
+      return;
+    }
+    const scrollToSection = () => {
+      const element = document.querySelector(`[data-section="${sectionId}"]`);
+      if (element) element.scrollIntoView({ behavior: "smooth" });
+    };
     if (location !== "/") {
       setLocation("/");
-      // Small timeout to allow navigation to home before scrolling
-      setTimeout(() => {
-        const element = document.getElementById(hash.replace('#', ''));
-        if (element) element.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+      setTimeout(scrollToSection, 100);
     } else {
-      const element = document.getElementById(hash.replace('#', ''));
-      if (element) element.scrollIntoView({ behavior: 'smooth' });
+      scrollToSection();
     }
   };
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-[#4e2f1b]/95 backdrop-blur-sm shadow-md py-2" : "bg-[#4e2f1b] py-4"
+      className={`fixed top-0 left-0 right-0 z-50 h-[97px] flex items-center transition-all duration-300 ${
+        isScrolled ? "bg-[#4e2f1b]/95 backdrop-blur-sm shadow-md" : "bg-[#4e2f1b]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between w-full">
         {/* Logo */}
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
@@ -48,7 +52,7 @@ export function Navbar() {
 
         {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-8 text-white">
-          <button onClick={() => handleNavClick('#')} className="hover:text-[#f7c59b] transition-colors">Home</button>
+          <button onClick={() => handleNavClick('home')} className="hover:text-[#f7c59b] transition-colors">Home</button>
           <button onClick={() => handleNavClick('about')} className="hover:text-[#f7c59b] transition-colors">About</button>
           <button onClick={() => handleNavClick('products-section')} className="hover:text-[#f7c59b] transition-colors">Menu</button>
           <button onClick={() => handleNavClick('contact')} className="hover:text-[#f7c59b] transition-colors">Contact</button>
@@ -66,7 +70,7 @@ export function Navbar() {
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
         <div className="md:hidden bg-[#4e2f1b] border-t border-white/10 px-6 py-6 flex flex-col gap-4 text-white">
-          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('#')}>Home</button>
+          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('home')}>Home</button>
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('about')}>About</button>
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('products-section')}>Menu</button>
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('contact')}>Contact</button>

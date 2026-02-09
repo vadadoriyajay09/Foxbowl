@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 
 export function Products() {
   return (
-    <section className="relative w-full py-20 md:py-32 bg-[#fbf2e7]" id="products-section">
+    <section className="relative w-full py-20 md:py-32 bg-[#fbf2e7]" data-section="products-section">
       <div className="max-w-7xl mx-auto px-6 text-center mb-16 relative z-10">
         <motion.h2 
           initial={{ opacity: 0, y: 20 }}
@@ -25,7 +25,7 @@ export function Products() {
         </motion.p>
       </div>
       
-      <div className="max-w-7xl mx-auto px-6 flex gap-15 justify-center">
+      <div className="max-w-7xl mx-auto px-6 md:flex grid gap-15 justify-center">
         {products.map((product, index) => (
           <motion.div
             key={product.id}

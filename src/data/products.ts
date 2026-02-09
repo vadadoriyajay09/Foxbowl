@@ -22,9 +22,19 @@ import product200g7 from "../assets/product/200g/7.jpg";
 
 // 100g product images
 // @ts-ignore
-import product100gMain from "../assets/product/100g/100g Makhana.jpg";
+import product100g1 from "../assets/product/100g/1.jpeg";
 // @ts-ignore
-import product100gPouch from "../assets/product/100g/71304400_PREMIUM-POUCH-MOCKUP-MODEL-1.png";
+import product100g2 from "../assets/product/100g/2.jpeg";
+// @ts-ignore
+import product100g3 from "../assets/product/100g/3.jpeg";
+// @ts-ignore
+import product100g4 from "../assets/product/100g/4.jpeg";
+// @ts-ignore
+import product100g5 from "../assets/product/100g/5.jpeg";
+// @ts-ignore
+import product100g6 from "../assets/product/100g/6.jpeg";
+// @ts-ignore
+import product100g7 from "../assets/product/100g/7.jpeg";
 
 export interface Product {
   id: string;
@@ -60,7 +70,6 @@ export const products: Product[] = [
       product200g4,
       product200g5,
       product200g7,
-      commonImage1,
       commonImage2,
     ],
     bgColor: "bg-[#e3cba8]/20",
@@ -93,12 +102,15 @@ export const products: Product[] = [
     name: "Classic Makhana & Cheese Maniya Masala Makhana",
     description: "The purest form of snacking. Our Classic Makhana is slow-roasted to perfection and seasoned with just a pinch of Himalayan Pink Salt to bring out the natural nutty flavor.",
     fullDescription: "Delicious roasted makhana that's perfectly crunchy and full of flavor. A healthy snack option for any time of day. 100% Organic and handpicked premium quality. Made with care and tradition. Each batch is carefully selected, roasted to perfection, and packed with care to ensure you receive only the finest quality makhana.",
-    image: product100gMain,
+    image: product100g1,
     gallery: [
-      product100gMain,
-      product100gPouch,
-      commonImage1,
-      commonImage2,
+      product100g1,
+      product100g2,
+      product100g3,
+      product100g4,
+      product100g5,
+      product100g6,
+      product100g7,
     ],
     bgColor: "bg-[#e3cba8]/20",
     amazonUrl: "https://amazon.com",

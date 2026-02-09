@@ -3,7 +3,7 @@ import aboutImage from "../assets/homepage/about.png";
 
 export function About() {
   return (
-    <section className="relative bg-[#4e321e] py-24 md:py-32 overflow-hidden" id="about">
+    <section className="relative bg-[#4e321e] py-24 md:py-32 overflow-hidden" data-section="about">
       {/* Background Pattern - Subtle Texture */}
       <div 
         className="absolute inset-0 opacity-5 pointer-events-none mix-blend-overlay"
