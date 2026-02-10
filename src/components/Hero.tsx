@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // @ts-ignore - Vite handles image imports at runtime
 // import banner1 from "../assets/banner/1.png";
-import banner1 from "../assets/banner/1.1.png";
+import banner1 from "../assets/banner/1.png";
 
 // import banner1 from "../assets/banner/foxbowl1929_913.png";
 // @ts-ignore
