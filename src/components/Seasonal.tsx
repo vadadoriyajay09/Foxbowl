@@ -33,7 +33,7 @@ export function Seasonal() {
           transition={{ duration: 0.8 }}
           className="flex-1 w-full"
         >
-          <div className="relative h-[650px] rounded-2xl overflow-hidden shadow-2xl">
+          <div className="relative md:h-[650px] h-[390px] rounded-2xl overflow-hidden shadow-2xl">
 
 
           <AnimatePresence mode="wait">
