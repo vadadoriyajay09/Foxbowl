@@ -2,6 +2,14 @@ import { motion } from "motion/react";
 import aboutImage from "../assets/homepage/about.png";
 
 export function About() {
+
+  const scrollToMenu = () => {
+    const element = document.querySelector('[data-section="products-section"]');
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <section className="relative bg-[#4e321e] py-24 md:py-32 overflow-hidden" data-section="about">
       {/* Background Pattern - Subtle Texture */}
@@ -31,6 +39,7 @@ export function About() {
             <motion.button 
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              onClick={scrollToMenu}
               className="bg-[#fff6e2] hover:bg-white text-[#817360] font-semibold text-lg px-10 py-4 rounded-full transition-colors shadow-lg"
             >
               Order Now
