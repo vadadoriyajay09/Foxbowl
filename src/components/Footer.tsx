@@ -50,6 +50,14 @@ export function Footer() {
   const [location, setLocation] = useLocation();
 
   const handleNavClick = (sectionId: string) => {
+    if (sectionId.startsWith("http://") || sectionId.startsWith("https://")) {
+      window.location.assign(sectionId);
+      return;
+    }
+    if (sectionId === "contact") {
+      setLocation("/contact");
+      return;
+    }
     if (sectionId === "home") {
       if (location !== "/") {
         setLocation("/");
@@ -116,10 +124,9 @@ export function Footer() {
              title="Stay Connected"
              onNavClick={handleNavClick}
              links={[
-               { label: "Facebook" },
-               { label: "Instagram" },
-               { label: "Twitter" },
-               { label: "LinkedIn" },
+               { label: "Facebook", sectionId: "https://www.facebook.com/Foxbowlfood" },
+               { label: "Instagram", sectionId : "https://www.instagram.com/foxbowlfood?igsh=MTZ5eHdrOGtkcWZieg==" },
+               { label: "youtube" , sectionId:"https://youtube.com/@foxbowlfood?si=VbrN-d_-_8Oq9b_h" },
              ]}
            />
         </div>

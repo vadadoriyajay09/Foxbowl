@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Link } from "wouter";
 import cateringImage from "../assets/homepage/8.jpg";
 import cateringImage2 from "../assets/homepage/6.png";
 import cateringImage3 from "../assets/homepage/7.png";
@@ -78,13 +79,15 @@ export function Catering() {
                    </li>
                  </ul>
                  <div className="pt-2">
-                   <motion.button 
-                     whileHover={{ scale: 1.05 }}
-                     whileTap={{ scale: 0.95 }}
-                     className="w-full sm:w-auto bg-[#dd6b26] hover:bg-[#c2581d] text-[#faddc7] font-semibold text-lg px-10 py-3.5 rounded-full transition-colors shadow-lg"
-                   >
-                     Contact Us
-                   </motion.button>
+                   <Link href="/contact">
+                     <motion.button 
+                       whileHover={{ scale: 1.05 }}
+                       whileTap={{ scale: 0.95 }}
+                       className="w-full sm:w-auto bg-[#dd6b26] hover:bg-[#c2581d] text-[#faddc7] font-semibold text-lg px-10 py-3.5 rounded-full transition-colors shadow-lg"
+                     >
+                       Contact Us
+                     </motion.button>
+                   </Link>
                  </div>
                </motion.div>
             </div>

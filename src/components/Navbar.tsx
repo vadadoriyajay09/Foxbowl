@@ -19,6 +19,10 @@ export function Navbar() {
 
   const handleNavClick = (sectionId: string) => {
     setIsMobileMenuOpen(false);
+    if (sectionId === "contact") {
+      setLocation("/contact");
+      return;
+    }
     if (sectionId === "home" || sectionId === "#") {
       if (location !== "/") setLocation("/");
       setTimeout(() => document.documentElement.scrollTo({ top: 0, behavior: "smooth" }), location !== "/" ? 100 : 0);
