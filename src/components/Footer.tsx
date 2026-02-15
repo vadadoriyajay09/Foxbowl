@@ -117,7 +117,7 @@ export function Footer() {
                { label: "Catering", sectionId: "catering" },
                { label: "Events", sectionId: "catering" },
                { label: "Recipes", sectionId: "products-section" },
-               { label: "Blog" },
+               { label: "Blog" }, 
              ]}
            />
            <FooterColumn
