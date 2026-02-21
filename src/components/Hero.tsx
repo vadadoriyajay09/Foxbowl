@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import banner1 from "../assets/banner/desktop-1.png";
-import banner2 from "../assets/banner/desktop-2.png";
+import banner2 from "../assets/banner/desktop-2.jpeg";
 import banner3 from "../assets/banner/desktop-3.png";
 
 interface Slide {

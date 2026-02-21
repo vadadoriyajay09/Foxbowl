@@ -1,11 +1,64 @@
-import { Calendar, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Calendar, Mail, MapPin, Phone } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import contactImage from "../assets/homepage/9.png";
 import Caller_image from "../assets/homepage/caller_image.png";
 
 
 export function Contact() {
+  const [formData, setFormData] = useState({
+    fullName: "",
+    phoneNumber: "",
+    email: "",
+    quantityRequired: "",
+    businessType: "Retailer",
+    message: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setSuccessMessage("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Request failed");
+      }
+
+      setSuccessMessage("We've received your message. Our team will reach out soon!");
+      setFormData({
+        fullName: "",
+        phoneNumber: "",
+        email: "",
+        quantityRequired: "",
+        businessType: "Retailer",
+        message: "",
+      });
+    } catch (submitError) {
+      console.error(submitError);
+      setError("Error submitting form. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -21,13 +74,17 @@ export function Contact() {
               pricing, availability, and delivery support.
             </p>
 
-            <form className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="md:col-span-2">
                 <label className="block text-[#4e2f1b] font-medium mb-2">Full Name</label>
                 <input
                   type="text"
+                  name="fullName"
+                  value={formData.fullName}
+                  onChange={handleChange}
                   placeholder="Enter your full name"
                   className="w-full rounded-xl border border-[#d8c9b6] bg-[#fffdfa] px-4 py-3 outline-none focus:border-[#dd6b26] focus:ring-2 focus:ring-[#dd6b26]/20"
+                  required
                 />
               </div>
 
@@ -37,8 +94,12 @@ export function Contact() {
                 </label>
                 <input
                   type="tel"
+                  name="phoneNumber"
+                  value={formData.phoneNumber}
+                  onChange={handleChange}
                   placeholder="Enter phone number"
                   className="w-full rounded-xl border-2 border-[#dd6b26] bg-[#fffdfa] px-4 py-3 outline-none focus:ring-2 focus:ring-[#dd6b26]/30"
+                  required
                 />
               </div>
 
@@ -46,8 +107,12 @@ export function Contact() {
                 <label className="block text-[#4e2f1b] font-medium mb-2">Email</label>
                 <input
                   type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
                   placeholder="Enter email"
                   className="w-full rounded-xl border border-[#d8c9b6] bg-[#fffdfa] px-4 py-3 outline-none focus:border-[#dd6b26] focus:ring-2 focus:ring-[#dd6b26]/20"
+                  required
                 />
               </div>
 
@@ -55,6 +120,9 @@ export function Contact() {
                 <label className="block text-[#4e2f1b] font-medium mb-2">Quantity Required</label>
                 <input
                   type="text"
+                  name="quantityRequired"
+                  value={formData.quantityRequired}
+                  onChange={handleChange}
                   placeholder="Example: 200 packs"
                   className="w-full rounded-xl border border-[#d8c9b6] bg-[#fffdfa] px-4 py-3 outline-none focus:border-[#dd6b26] focus:ring-2 focus:ring-[#dd6b26]/20"
                 />
@@ -62,7 +130,12 @@ export function Contact() {
 
               <div>
                 <label className="block text-[#4e2f1b] font-medium mb-2">Business Type</label>
-                <select className="w-full rounded-xl border border-[#d8c9b6] bg-[#fffdfa] px-4 py-3 outline-none focus:border-[#dd6b26] focus:ring-2 focus:ring-[#dd6b26]/20">
+                <select
+                  name="businessType"
+                  value={formData.businessType}
+                  onChange={handleChange}
+                  className="w-full rounded-xl border border-[#d8c9b6] bg-[#fffdfa] px-4 py-3 outline-none focus:border-[#dd6b26] focus:ring-2 focus:ring-[#dd6b26]/20"
+                >
                   <option>Retailer</option>
                   <option>Distributor</option>
                   <option>Personal Use</option>
@@ -73,17 +146,29 @@ export function Contact() {
                 <label className="block text-[#4e2f1b] font-medium mb-2">Message</label>
                 <textarea
                   rows={5}
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
                   placeholder="Tell us your requirement..."
                   className="w-full rounded-xl border border-[#d8c9b6] bg-[#fffdfa] px-4 py-3 outline-none resize-none focus:border-[#dd6b26] focus:ring-2 focus:ring-[#dd6b26]/20"
                 />
               </div>
 
+              {error ? (
+                <div className="md:col-span-2 text-red-600 font-medium">{error}</div>
+              ) : null}
+
+              {successMessage ? (
+                <div className="md:col-span-2 text-green-700 font-medium">{successMessage}</div>
+              ) : null}
+
               <div className="md:col-span-2">
                 <button
-                  type="button"
+                  type="submit"
+                  disabled={loading}
                   className="bg-[#dd6b26] hover:bg-[#c45b1d] text-[#fff4e9] font-semibold px-8 py-3 rounded-full transition-colors"
                 >
-                  Submit Inquiry
+                  {loading ? "Submitting..." : "Submit Inquiry"}
                 </button>
               </div>
             </form>

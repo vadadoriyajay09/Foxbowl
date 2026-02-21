@@ -23,6 +23,10 @@ export function Navbar() {
       setLocation("/contact");
       return;
     }
+    if (sectionId === "recipe") {
+      setLocation("/recipe");
+      return;
+    }
     if (sectionId === "home" || sectionId === "#") {
       if (location !== "/") setLocation("/");
       setTimeout(() => document.documentElement.scrollTo({ top: 0, behavior: "smooth" }), location !== "/" ? 100 : 0);
@@ -59,6 +63,7 @@ export function Navbar() {
           <button onClick={() => handleNavClick('home')} className="hover:text-[#f7c59b] transition-colors">Home</button>
           <button onClick={() => handleNavClick('about')} className="hover:text-[#f7c59b] transition-colors">About</button>
           <button onClick={() => handleNavClick('products-section')} className="hover:text-[#f7c59b] transition-colors">Menu</button>
+          <button onClick={() => handleNavClick('recipe')} className="hover:text-[#f7c59b] transition-colors">Recipe</button>
           <button onClick={() => handleNavClick('contact')} className="hover:text-[#f7c59b] transition-colors">Contact</button>
         </div>
 
@@ -77,6 +82,7 @@ export function Navbar() {
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('home')}>Home</button>
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('about')}>About</button>
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('products-section')}>Menu</button>
+          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('recipe')}>Recipe</button>
           <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('contact')}>Contact</button>
         </div>
       )}

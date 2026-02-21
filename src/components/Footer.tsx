@@ -58,6 +58,10 @@ export function Footer() {
       setLocation("/contact");
       return;
     }
+    if (sectionId === "recipe") {
+      setLocation("/recipe");
+      return;
+    }
     if (sectionId === "home") {
       if (location !== "/") {
         setLocation("/");
@@ -116,8 +120,7 @@ export function Footer() {
              links={[
                { label: "Catering", sectionId: "catering" },
                { label: "Events", sectionId: "catering" },
-               { label: "Recipes", sectionId: "products-section" },
-               { label: "Blog" }, 
+               { label: "Recipes", sectionId: "recipe" },
              ]}
            />
            <FooterColumn

@@ -10,6 +10,7 @@ import { Dining } from "./components/Dining";
 import { Footer } from "./components/Footer";
 import { ProductDetails } from "./components/ProductDetails";
 import { Contact } from "./components/Contact";
+import { Recipe } from "./components/Recipe";
 
 function LandingPage() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
       <Switch>
         <Route path="/" component={LandingPage} />
         <Route path="/contact" component={Contact} />
+        <Route path="/recipe" component={Recipe} />
         <Route path="/product/:id" component={ProductDetails} />
         {/* Fallback */}
         <Route component={LandingPage} />
