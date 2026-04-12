@@ -46,11 +46,11 @@ export function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 h-[97px] flex items-center transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled ? "bg-[#4e2f1b]/95 backdrop-blur-sm shadow-md" : "bg-[#4e2f1b]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between w-full">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between w-full h-[97px]">
         {/* Logo */}
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
@@ -59,9 +59,10 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8 text-white">
+        <div className="hidden md:flex items-center gap-8 text-white font-medium">
           <button onClick={() => handleNavClick('home')} className="hover:text-[#f7c59b] transition-colors">Home</button>
           <button onClick={() => handleNavClick('about')} className="hover:text-[#f7c59b] transition-colors">About</button>
+          <button onClick={() => { setLocation('/shop'); setIsMobileMenuOpen(false); }} className="hover:text-[#f7c59b] transition-colors text-[#f7c59b]">Shop</button>
           <button onClick={() => handleNavClick('products-section')} className="hover:text-[#f7c59b] transition-colors">Menu</button>
           <button onClick={() => handleNavClick('recipe')} className="hover:text-[#f7c59b] transition-colors">Recipe</button>
           <button onClick={() => handleNavClick('contact')} className="hover:text-[#f7c59b] transition-colors">Contact</button>
@@ -72,20 +73,23 @@ export function Navbar() {
           className="md:hidden text-white"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-[#4e2f1b] border-t border-white/10 px-6 py-6 flex flex-col gap-4 text-white">
-          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('home')}>Home</button>
-          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('about')}>About</button>
-          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('products-section')}>Menu</button>
-          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('recipe')}>Recipe</button>
-          <button className="text-left hover:text-[#f7c59b]" onClick={() => handleNavClick('contact')}>Contact</button>
-        </div>
-      )}
+      {/* Mobile Menu Dropdown */}
+      <div 
+        className={`md:hidden absolute top-[97px] left-0 w-full bg-[#4e2f1b]/95 backdrop-blur-md border-t border-white/10 flex flex-col font-medium text-white shadow-xl transition-all duration-300 origin-top overflow-hidden ${
+          isMobileMenuOpen ? "max-h-[400px] py-4" : "max-h-0 py-0 border-transparent"
+        }`}
+      >
+        <button className="text-left hover:text-[#f7c59b] hover:bg-white/5 px-8 py-3 transition-colors" onClick={() => handleNavClick('home')}>Home</button>
+        <button className="text-left hover:text-[#f7c59b] hover:bg-white/5 px-8 py-3 transition-colors" onClick={() => handleNavClick('about')}>About</button>
+        <button className="text-left text-[#f7c59b] font-bold hover:bg-white/5 px-8 py-3 transition-colors" onClick={() => { setLocation('/shop'); setIsMobileMenuOpen(false); }}>Shop</button>
+        <button className="text-left hover:text-[#f7c59b] hover:bg-white/5 px-8 py-3 transition-colors" onClick={() => handleNavClick('products-section')}>Menu</button>
+        <button className="text-left hover:text-[#f7c59b] hover:bg-white/5 px-8 py-3 transition-colors" onClick={() => handleNavClick('recipe')}>Recipe</button>
+        <button className="text-left hover:text-[#f7c59b] hover:bg-white/5 px-8 py-3 transition-colors" onClick={() => handleNavClick('contact')}>Contact</button>
+      </div>
     </nav>
   );
 }

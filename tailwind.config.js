@@ -8,9 +8,12 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#945634',
-          foreground: '#fff',
+          DEFAULT: '#FF7A00',
+          foreground: '#ffffff',
         },
+        amazon: '#FF9900',
+        flipkart: '#2874F0',
+        meesho: '#f43397',
       },
       aspectRatio: {
         'square': '1 / 1',

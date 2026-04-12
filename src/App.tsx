@@ -3,14 +3,16 @@ import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
 import { Products } from "./components/Products";
+import { WhyChooseUs } from "./components/WhyChooseUs";
+import { Testimonials } from "./components/Testimonials";
 import { Seasonal } from "./components/Seasonal";
-import { Favorites } from "./components/Favorites";
 import { Catering } from "./components/Catering";
-import { Dining } from "./components/Dining";
 import { Footer } from "./components/Footer";
 import { ProductDetails } from "./components/ProductDetails";
+import { Shop } from "./pages/Shop";
 import { Contact } from "./components/Contact";
 import { Recipe } from "./components/Recipe";
+import { motion, useScroll, useSpring } from "motion/react";
 
 function LandingPage() {
   return (
@@ -18,6 +20,7 @@ function LandingPage() {
       <Navbar />
       <Hero />
       <About />
+      {/* <WhyChooseUs /> */}
       <Products />
       <Seasonal />
       {/* <Favorites /> */}
@@ -29,20 +32,41 @@ function LandingPage() {
 }
 
 export default function App() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
   return (
-    <div className="min-h-screen w-full bg-white font-['Golos_Text'] text-[#4e2f1b] overflow-x-hidden">
+    <div
+      className="min-h-screen w-full font-['Inter',sans-serif] text-stone-800 overflow-x-hidden selection:bg-primary selection:text-white"
+      style={{
+        background: "linear-gradient(135deg, #f7f4ef, #f6f6f6, #eaeef1)"
+      }}
+    >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Lexend:wght@600&display=swap');
       `}</style>
-      
-      <Switch>
-        <Route path="/" component={LandingPage} />
-        <Route path="/contact" component={Contact} />
-        <Route path="/recipe" component={Recipe} />
-        <Route path="/product/:id" component={ProductDetails} />
-        {/* Fallback */}
-        <Route component={LandingPage} />
-      </Switch>
+
+      {/* Subtle Texture Blur for depth */}
+      <div className="fixed inset-0 bg-white/10 backdrop-blur-[100px] pointer-events-none z-0"></div>
+
+      {/* Global Context Provider / Switch Wrapper */}
+      <div className="relative z-10">
+        <Switch>
+          <Route path="/" component={LandingPage} />
+          <Route path="/shop" component={Shop} />
+          <Route path="/products" component={Shop} />
+          <Route path="/product" component={Shop} />
+          <Route path="/contact" component={Contact} />
+          <Route path="/recipe" component={Recipe} />
+          <Route path="/product/:id" component={ProductDetails} />
+          {/* Fallback */}
+          <Route component={LandingPage} />
+        </Switch>
+      </div>
     </div>
   );
 }

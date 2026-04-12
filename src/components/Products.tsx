@@ -1,46 +1,81 @@
 import { products } from "../data/products";
 import { ProductCard } from "./ProductCard";
 import { motion } from "motion/react";
+import { Link } from "wouter";
+import { ArrowRight } from "lucide-react";
 
 export function Products() {
+  // Only show first 3 for the featured section on landing page
+  const featuredProducts = products.slice(0, 3);
+
   return (
-    <section className="relative w-full py-20 md:py-32 bg-[#fbf2e7]" data-section="products-section">
-      <div className="max-w-7xl mx-auto px-6 text-center mb-16 relative z-10">
-        <motion.h2 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="font-['Lexend'] text-[#a4481b] text-5xl md:text-[80px] font-semibold leading-tight mb-4"
-        >
-          Our Products
-        </motion.h2>
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="font-['Golos_Text'] text-[#8c8379] text-lg max-w-2xl mx-auto"
-        >
-          Discover our range of healthy and delicious makhana snacks
-        </motion.p>
-      </div>
-      
-      <div className="max-w-7xl mx-auto px-6 md:flex grid gap-15 justify-center">
-        {products.map((product, index) => (
-          <motion.div
-            key={product.id}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+    <section className="relative w-full py-24 md:py-32 bg-transparent" data-section="products-section">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+        {/* Header Area */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+          <div className="max-w-2xl">
+            <motion.p 
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-primary font-bold tracking-widest uppercase text-sm mb-3"
+            >
+              Top Picks
+            </motion.p>
+            <motion.h2 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="font-['Lexend'] text-stone-800 text-4xl md:text-6xl font-bold leading-tight"
+            >
+              Trending Right Now
+            </motion.h2>
+          </div>
+
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: index * 0.1 }}
-            className=" flex justify-center"
+            transition={{ delay: 0.2 }}
+            className="flex items-center"
           >
-            <ProductCard 
-              product={product} 
-              btnText="View Details"
-            />
+            <Link href="/shop">
+              <button className="flex items-center gap-2 bg-orange-50 text-primary border border-primary/20 px-6 py-3.5 rounded-full hover:bg-primary hover:text-white transition-all duration-300 shadow-sm font-bold text-sm group">
+                Shop Entire Collection
+                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            </Link>
           </motion.div>
-        ))}
+        </div>
+        
+        {/* Product Grid - Staggered */}
+        <motion.div 
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={{
+            hidden: { opacity: 0 },
+            show: {
+              opacity: 1,
+              transition: { staggerChildren: 0.2 }
+            }
+          }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"
+        >
+          {featuredProducts.map((product) => (
+            <motion.div
+              key={product.id}
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 60 } }
+              }}
+              className="flex justify-center h-full"
+            >
+              <ProductCard product={product} />
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </section>
   );

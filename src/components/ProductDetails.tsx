@@ -3,8 +3,8 @@ import { Link, useRoute } from "wouter";
 import { products } from "../data/products";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { ArrowLeft, Star, ExternalLink, CheckCircle2, Leaf, Package, Info, Heart, Shield, Clock, UtensilsCrossed, Sparkles } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowLeft, Star, ExternalLink, Leaf, Package, Shield, CheckCircle2, ShoppingBag } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 
 export function ProductDetails() {
   const [match, params] = useRoute("/product/:id");
@@ -14,453 +14,314 @@ export function ProductDetails() {
   const galleryImages = product?.gallery || [product?.image].filter(Boolean) as string[];
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [productId]);
 
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#fbf2e7] flex-col gap-4">
-        <h2 className="text-2xl font-bold text-[#4e2f1b]">Product not found</h2>
+      <div className="min-h-screen flex items-center justify-center bg-[#fafafa] flex-col gap-4 font-['Inter']">
+        <h2 className="text-3xl font-bold text-stone-800">Product not found</h2>
         <Link href="/">
-          <button className="text-[#df6f29] underline hover:text-[#c65e1e]">Back to Home</button>
+          <button className="bg-primary text-white px-8 py-3 rounded-full font-bold shadow-md hover:shadow-lg transition-all hover:-translate-y-1">Back to Home</button>
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#fbf2e7] font-['Golos_Text']">
+    <div className="min-h-screen font-['Inter',sans-serif] relative overflow-hidden">
       <Navbar />
-      
-      <main className="pt-32 pb-20">
-        {/* Back Button */}
-        <div className="max-w-7xl mx-auto px-6 mb-12">
-          <Link href="/">
-            <motion.button 
-              whileHover={{ x: -5 }}
-              className="flex items-center gap-2 text-[#8c8379] hover:text-[#4e2f1b] transition-colors"
+
+      {/* Subtle Background Blur Shapes */}
+      <div className="absolute top-40 left-[-10%] w-[500px] h-[500px] bg-orange-400/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+      <div className="absolute bottom-20 right-[-10%] w-[600px] h-[600px] bg-orange-500/5 rounded-full blur-[150px] pointer-events-none -z-10"></div>
+
+      <main className="pt-32 pb-24 relative z-10">
+        {/* Breadcrumb / Back Navigation */}
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 mb-8">
+          <Link href="/shop">
+            <motion.button
+              whileHover={{ x: -6 }}
+              transition={{ type: "spring", stiffness: 300 }}
+              className="flex items-center gap-2 text-stone-500 hover:text-primary font-bold transition-colors text-sm"
             >
-              <ArrowLeft size={20} />
-              <span>Back to Products</span>
+              <ArrowLeft size={18} />
+              <span>Back to Shop</span>
             </motion.button>
           </Link>
         </div>
 
-        {/* Hero Section - Full Width Image Gallery & Product Info */}
-        <section className="max-w-7xl mx-auto px-6 mb-20">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+        {/* Main Product Layout */}
+        <section className="max-w-[1400px] mx-auto px-6 lg:px-12 mb-20">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="bg-white/80 backdrop-blur-md rounded-[32px] sm:rounded-[40px] shadow-[0_12px_40px_rgb(0,0,0,0.04)] border border-orange-50 p-6 sm:p-8 md:p-12 lg:p-16"
           >
-            <div className="grid lg:grid-cols-2 gap-16">
-              {/* Image Gallery */}
-              <div className="space-y-6">
-                {/* Main Image */}
-                <div className="relative rounded-[24px] overflow-hidden bg-gradient-to-br from-[#fbf2e7] to-[#e3cba8]/30 aspect-square group">
-                  <motion.img 
-                    key={selectedImage}
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    src={galleryImages[selectedImage]} 
-                    alt={`${product.name} - Image ${selectedImage + 1}`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                </div>
+            <div className="lg:grid flex flex-wrap lg:grid-cols-2 gap-12 lg:gap-24">
 
-                {/* Thumbnail Gallery */}
-                {galleryImages.length > 1 && (
-                  <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
-                    {galleryImages.slice(0, 12).map((img, index) => (
-                      <motion.button
-                        key={index}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => setSelectedImage(index)}
-                        className={`relative rounded-xl overflow-hidden aspect-square border-2 transition-all ${
-                          selectedImage === index 
-                            ? 'border-[#df6f29] ring-2 ring-[#df6f29]/30 shadow-md' 
-                            : 'border-transparent hover:border-gray-300'
-                        }`}
-                      >
-                        <img 
-                          src={img} 
-                          alt={`Thumbnail ${index + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </motion.button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Product Information */}
-              <div className="flex flex-col justify-center">
-                {/* Tagline */}
-                {product.tagline && (
-                  <p className="text-[#df6f29] text-lg font-medium mb-4 italic">
-                    {product.tagline}
-                  </p>
-                )}
-
-                {/* Title */}
-                <h1 className="font-['Lexend'] text-[#4e2f1b] text-4xl md:text-5xl font-bold mb-3 leading-tight">
-                  {product.name}
-                </h1>
-                
-                <p className="text-[#df6f29] text-xl font-semibold mb-6">
-                  {product.subtitle}
-                </p>
-
-                {/* Rating */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="flex items-center text-yellow-400 gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} fill="currentColor" size={18} />
-                    ))}
-                  </div>
-                  <span className="text-gray-500 text-sm">(120+ Reviews)</span>
-                  <span className="bg-[#e8f5e9] text-[#1f683e] px-3 py-1 rounded-full text-xs font-bold uppercase">
-                    In Stock
-                  </span>
-                </div>
-
-                {/* Description */}
-                <p className="text-[#664d3a] leading-relaxed text-lg mb-8">
-                  {product.fullDescription || product.description}
-                </p>
-
-                {/* Quick Info */}
-                <div className="grid grid-cols-2 gap-4 mb-8">
-                  {product.weight && (
-                    <div className="flex items-center gap-3 text-[#664d3a] bg-[#fbf2e7] p-4 rounded-xl">
-                      <Package size={22} className="text-[#df6f29]" />
-                      <div>
-                        <p className="text-xs text-gray-500 mb-1">Weight</p>
-                        <p className="font-semibold">{product.weight}</p>
-                      </div>
+              {/* LEFT COLUMN: Images */}
+              <div className="flex flex-col gap-6 w-full">
+                {/* Main Large Image */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2, duration: 0.5 }}
+                  className="relative rounded-[32px] overflow-hidden bg-gradient-to-br from-[#fafafa] to-orange-50 aspect-[4/5] sm:aspect-square flex items-center justify-center border border-stone-100 group cursor-crosshair"
+                >
+                  {product.badge && (
+                    <div className="absolute top-8 left-8 z-10 bg-gradient-to-r from-primary to-orange-400 text-white px-5 py-2 rounded-full text-xs font-bold uppercase tracking-widest shadow-md">
+                      {product.badge}
                     </div>
                   )}
-                  <div className="flex items-center gap-3 text-[#664d3a] bg-[#fbf2e7] p-4 rounded-xl">
-                    <Leaf size={22} className="text-[#df6f29]" />
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Certification</p>
-                      <p className="font-semibold">100% Organic</p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Marketplace Buttons */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <a 
-                    href={product.amazonUrl} 
-                    target="_blank" 
-                    rel="noreferrer"
-                    className="flex-1"
-                  >
-                    <motion.button 
-                      whileHover={{ scale: 1.02, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="w-full bg-[#FF9900] hover:bg-[#E88900] text-white font-semibold py-4 px-8 rounded-full flex items-center justify-center gap-2 transition-all shadow-lg"
-                    >
-                      <ExternalLink size={20} />
-                      Buy on Amazon
-                    </motion.button>
-                  </a>
-                  <a 
-                    href={product.flipkartUrl} 
-                    target="_blank" 
-                    rel="noreferrer"
-                    className="flex-1"
-                  >
-                    <motion.button 
-                      whileHover={{ scale: 1.02, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="w-full bg-[#2874F0] hover:bg-[#1E5FCC] text-white font-semibold py-4 px-8 rounded-full flex items-center justify-center gap-2 transition-all shadow-lg"
-                    >
-                      <ExternalLink size={20} />
-                      Buy on Flipkart
-                    </motion.button>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* Product Story / Overview Section */}
-        <section className="max-w-7xl mx-auto px-6 mb-20">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
-          >
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-6">
-                  Our Story
-                </h2>
-                <p className="text-[#664d3a] leading-relaxed text-lg mb-4">
-                Makhana represents years of tradition, carefully preserved and enhanced with modern quality standards.
-                </p>
-                <p className="text-[#664d3a] leading-relaxed text-lg mb-4">
-                Each makhana is handpicked from the finest farms, ensuring only the best quality reaches your table. we creating a snack that's both nutritious and delicious.
-                </p>
-                <p className="text-[#664d3a] leading-relaxed text-lg">
-                Our commitment to purity means no artificial preservatives, no added colors, and no compromise on quality. Every bite delivers the authentic taste of premium makhana, just as nature intended.
-                </p>
-              </div>
-              <div className="relative rounded-[24px] overflow-hidden aspect-square">
-                <motion.img 
-                  src={galleryImages[2] || galleryImages[0]} 
-                  alt="Premium Makhana"
-                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-                />
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* Key Benefits Section */}
-        {/* {product.benefits && product.benefits.length > 0 && (
-          <section className="max-w-7xl mx-auto px-6 mb-20">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
-            >
-              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-10 flex items-center gap-3">
-                <Heart className="text-[#df6f29]" size={32} />
-                Key Benefits
-              </h2>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {product.benefits.map((benefit, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-start gap-3 p-5 bg-[#fbf2e7] rounded-xl"
-                  >
-                    <CheckCircle2 className="text-[#1f683e] flex-shrink-0 mt-0.5" size={22} />
-                    <p className="text-[#664d3a] font-medium leading-relaxed">{benefit}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          </section>
-        )} */}
-
-        {/* Best Consumption Moments */}
-        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
-          >
-            <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-10 flex items-center gap-3">
-              <UtensilsCrossed className="text-[#df6f29]" size={32} />
-              Perfect For Every Moment
-            </h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                { icon: Clock, title: "Daily Snacking", desc: "A healthy alternative to processed snacks, perfect for mid-day cravings" },
-                { icon: Sparkles, title: "Fasting Periods", desc: "Light and nutritious, ideal for maintaining energy during fasting" },
-                { icon: Package, title: "Travel Companion", desc: "Convenient packaging makes it perfect for on-the-go snacking" },
-                { icon: Heart, title: "Wellness Journey", desc: "Supports your health goals with natural, protein-rich nutrition" }
-              ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="text-center p-6 bg-[#fbf2e7] rounded-xl"
-                >
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white flex items-center justify-center text-[#df6f29]">
-                    <item.icon size={28} />
-                  </div>
-                  <h3 className="font-semibold text-[#4e2f1b] mb-2 text-lg">{item.title}</h3>
-                  <p className="text-[#664d3a] text-sm leading-relaxed">{item.desc}</p>
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={selectedImage}
+                      initial={{ opacity: 0, filter: 'blur(10px)' }}
+                      animate={{ opacity: 1, filter: 'blur(0px)' }}
+                      exit={{ opacity: 0, filter: 'blur(10px)' }}
+                      transition={{ duration: 0.3 }}
+                      src={galleryImages[selectedImage]}
+                      alt={`${product.name} Preview`}
+                      className="w-full h-full object-contain mix-blend-multiply p-6 sm:p-8 md:p-12 transition-transform duration-500 group-hover:scale-110"
+                    />
+                  </AnimatePresence>
                 </motion.div>
-              ))}
+
+                {/* Thumbnails */}
+                {galleryImages.length > 1 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="flex gap-4 overflow-x-auto pb-4 no-scrollbar"
+                  >
+                    {galleryImages.slice(0, 8).map((img, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedImage(index)}
+                        className={`relative rounded-xl sm:rounded-2xl overflow-hidden min-w-[70px] sm:min-w-[90px] w-16 h-16 sm:w-24 sm:h-24 border-2 transition-all duration-300 bg-[#fafafa] flex-shrink-0 ${selectedImage === index
+                          ? 'border-primary shadow-[0_4px_12px_rgb(255,122,0,0.3)] scale-105'
+                          : 'border-transparent hover:border-orange-200 opacity-60 hover:opacity-100 hover:scale-105'
+                          }`}
+                      >
+                        <img
+                          src={img}
+                          alt={`Thumbnail ${index + 1}`}
+                          className="w-full h-full object-cover mix-blend-multiply p-1 sm:p-2"
+                        />
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </div>
+
+              {/* RIGHT COLUMN: Details */}
+              <div className="flex flex-col justify-center">
+                <motion.div
+                  initial="hidden"
+                  animate="show"
+                  variants={{
+                    hidden: { opacity: 0 },
+                    show: {
+                      opacity: 1,
+                      transition: { staggerChildren: 0.1, delayChildren: 0.2 }
+                    }
+                  }}
+                >
+                  {/* Tagline / Subtitle */}
+                  {product.highlight && (
+                    <motion.h3
+                      variants={{ hidden: { opacity: 0, x: -20 }, show: { opacity: 1, x: 0 } }}
+                      className="text-primary font-bold text-sm tracking-widest uppercase mb-4"
+                    >
+                      {product.highlight}
+                    </motion.h3>
+                  )}
+
+                  {/* Title */}
+                  <motion.h1
+                    variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}
+                    className="font-['Lexend'] text-stone-800 text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4 sm:mb-6"
+                  >
+                    {product.name}
+                  </motion.h1>
+
+                  {/* Rating & Social Proof */}
+                  <motion.div
+                    variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+                    className="flex items-center gap-4 mb-8"
+                  >
+                    <div className="flex items-center text-[#FF7A00] gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} fill="currentColor" size={20} />
+                      ))}
+                    </div>
+                    <span className="text-stone-500 font-medium text-sm border-l border-stone-200 pl-4">120+ Verified Reviews</span>
+                  </motion.div>
+
+                  {/* Description */}
+                  <motion.p
+                    variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+                    className="text-stone-600 leading-relaxed text-lg mb-10 font-normal"
+                  >
+                    {product.fullDescription || product.description}
+                  </motion.p>
+
+                  {/* Trust Badges Details Grid */}
+                  <motion.div
+                    variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 sm:mb-14"
+                  >
+                    {product.weight && (
+                      <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/60 border border-stone-100 group hover:border-orange-200 transition-colors shadow-sm">
+                        <div className="bg-white p-2.5 sm:p-3 rounded-xl text-primary shadow-sm group-hover:scale-110 transition-transform">
+                          <Package size={22} />
+                        </div>
+                        <div>
+                          <p className="text-xs text-stone-500 font-bold tracking-wide uppercase mb-0.5">Net Weight</p>
+                          <p className="font-bold text-stone-800">{product.weight}</p>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/60 border border-stone-100 group hover:border-orange-200 transition-colors shadow-sm">
+                      <div className="bg-white p-2.5 sm:p-3 rounded-xl text-[#059669] shadow-sm group-hover:scale-110 transition-transform">
+                        <Leaf size={22} />
+                      </div>
+                      <div>
+                        <p className="text-xs text-stone-500 font-bold tracking-wide uppercase mb-0.5">Quality</p>
+                        <p className="font-bold text-stone-800">100% Organic</p>
+                      </div>
+                    </div>
+                  </motion.div>
+
+                  {/* Call to Actions - Strictly External Platforms Only */}
+                  <motion.div
+                    variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}
+                    className="space-y-4"
+                  >
+                    <p className="text-sm font-bold text-stone-400 uppercase tracking-widest mb-4 px-1">Available Exclusively On</p>
+
+                    <a href={product.amazonUrl || "#"} target="_blank" rel="noreferrer" className="block cursor-pointer relative overflow-hidden group rounded-2xl">
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full cursor-pointer bg-gradient-to-r from-[#232F3E] to-[#131A22] text-white font-bold py-4 sm:py-[18px] px-5 sm:px-8 rounded-2xl flex items-center justify-between transition-all shadow-[0_8px_24px_rgb(35,47,62,0.25)] group-hover:shadow-[0_12px_32px_rgb(35,47,62,0.4)] relative z-10"
+                      >
+                        <span className="flex items-center gap-2 sm:gap-3 text-base sm:text-lg">
+                          <ShoppingBag className="text-[#FF9900]" size={22} />
+                          Order via Amazon
+                        </span>
+                        <ExternalLink size={20} className="text-stone-400 group-hover:text-white transition-colors" />
+                      </motion.button>
+                      {/* Ripple Glow effect */}
+                      <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    </a>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <a href={product.flipkartUrl || "#"} target="_blank" rel="noreferrer" className="block cursor-pointer relative overflow-hidden group rounded-2xl">
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full cursor-pointer bg-gradient-to-r from-[#2874F0] to-[#1e48a1] text-white font-bold py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl flex items-center justify-between transition-all shadow-[0_8px_20px_rgb(40,116,240,0.25)] group-hover:shadow-[0_12px_28px_rgb(40,116,240,0.4)] relative z-10"
+                        >
+                          <span className="flex items-center gap-2 text-[#FFE11B] text-sm sm:text-base">
+                            Buy on Flipkart
+                          </span>
+                          <ExternalLink size={18} className="opacity-50 group-hover:opacity-100 transition-opacity" />
+                        </motion.button>
+                        <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      </a>
+
+                      <a href={product.meeshoUrl || "#"} target="_blank" rel="noreferrer" className="block cursor-pointer relative overflow-hidden group rounded-2xl">
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="w-full cursor-pointer bg-gradient-to-r from-[#f43397] to-[#d62480] text-white font-bold py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl flex items-center justify-between transition-all shadow-[0_8px_20px_rgb(244,51,151,0.25)] group-hover:shadow-[0_12px_28px_rgb(244,51,151,0.4)] relative z-10"
+                        >
+                          <span className="flex items-center gap-2 text-sm sm:text-base">
+                            Buy on Meesho
+                          </span>
+                          <ExternalLink size={18} className="opacity-50 group-hover:opacity-100 transition-opacity" />
+                        </motion.button>
+                        <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      </a>
+                    </div>
+                  </motion.div>
+
+                </motion.div>
+              </div>
             </div>
           </motion.div>
-        </section> */}
+        </section>
 
-        {/* Nutrition & Ingredients Grid */}
-        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
-          <div className="grid lg:grid-cols-2 gap-12">
-            {product.nutrition && product.nutrition.length > 0 && (
-              <motion.div 
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
+        {/* Benefits & Details Section */}
+        {(product.ingredients || product.benefits) && (
+          <section className="max-w-[1400px] mx-auto px-6 lg:px-12 mb-20 relative">
+            <div className="grid lg:grid-cols-2 gap-8">
+              {/* Product Info Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.6 }}
-                className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
+                className="bg-white/80 backdrop-blur-md rounded-[32px] sm:rounded-[40px] p-6 sm:p-10 md:p-14 border border-stone-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)]"
               >
-                <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8">
-                  Nutrition Highlights
-                </h2>
-                <div className="space-y-4">
-                  {product.nutrition.map((item, index) => (
-                    <div key={index} className="flex justify-between items-center py-4 border-b border-gray-100 last:border-0">
-                      <span className="text-[#664d3a] font-medium text-lg">{item.label}</span>
-                      <span className="text-[#4e2f1b] font-bold text-lg">{item.value}</span>
+                <div className="flex items-center gap-5 mb-10">
+                  <div className="bg-orange-50 p-4 rounded-2xl text-primary shadow-inner">
+                    <Shield size={32} />
+                  </div>
+                  <h2 className="font-['Lexend'] text-3xl font-bold text-stone-800">Premium Standards</h2>
+                </div>
+
+                <div className="space-y-10">
+                  {product.ingredients && (
+                    <div>
+                      <h3 className="text-stone-800 font-bold text-lg mb-3">Ingredients</h3>
+                      <p className="text-stone-500 leading-relaxed font-medium">{product.ingredients}</p>
                     </div>
-                  ))}
+                  )}
+                  {product.storage && (
+                    <div>
+                      <h3 className="text-stone-800 font-bold text-lg mb-3">Storage</h3>
+                      <p className="text-stone-500 leading-relaxed font-medium">{product.storage}</p>
+                    </div>
+                  )}
                 </div>
               </motion.div>
-            )}
 
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
-            >
-              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8 flex items-center gap-3">
-                <Leaf className="text-[#df6f29]" size={28} />
-                Ingredients & Sourcing
-              </h2>
-              <div className="space-y-6">
-                {product.ingredients && (
-                  <div>
-                    <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Ingredients</h3>
-                    <p className="text-[#8c8379] leading-relaxed">{product.ingredients}</p>
-                  </div>
-                )}
-                <div>
-                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Sourcing</h3>
-                  <p className="text-[#8c8379] leading-relaxed">
-                    Our makhana is sourced directly from trusted farms that follow organic farming practices. 
-                    We ensure traceability and quality at every step, from farm to your table.
-                  </p>
-                </div>
-                {product.origin && (
-                  <div>
-                    <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Origin</h3>
-                    <p className="text-[#8c8379]">{product.origin}</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        </section> */}
-
-        {/* Storage & Quality Assurance */}
-        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
-          <div className="grid lg:grid-cols-2 gap-12">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
-            >
-              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8 flex items-center gap-3">
-                <Package className="text-[#df6f29]" size={28} />
-                Storage & Shelf Life
-              </h2>
-              <div className="space-y-6">
-                {product.storage && (
-                  <div>
-                    <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Storage Instructions</h3>
-                    <p className="text-[#8c8379] leading-relaxed">{product.storage}</p>
-                  </div>
-                )}
-                <div>
-                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Shelf Life</h3>
-                  <p className="text-[#8c8379] leading-relaxed">
-                    Best before 12 months from date of manufacture when stored properly. 
-                    Once opened, consume within 30 days for optimal freshness and crunch.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-white rounded-[30px] p-8 md:p-12 shadow-xl"
-            >
-              <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl font-bold mb-8 flex items-center gap-3">
-                <Shield className="text-[#df6f29]" size={28} />
-                Quality & Safety
-              </h2>
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Quality Standards</h3>
-                  <p className="text-[#8c8379] leading-relaxed mb-4">
-                    Every batch undergoes rigorous quality checks to ensure you receive only the finest makhana. 
-                    We maintain strict hygiene standards throughout our production process.
-                  </p>
-                  <ul className="space-y-2">
-                    {[
-                      "100% Organic Certified",
-                      "No Artificial Preservatives",
-                      "Hygienically Processed",
-                      "Quality Tested"
-                    ].map((item, index) => (
-                      <li key={index} className="flex items-center gap-2 text-[#8c8379]">
-                        <CheckCircle2 className="text-[#1f683e] flex-shrink-0" size={18} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-[#664d3a] font-semibold mb-3 text-lg">Brand</h3>
-                  <p className="text-[#8c8379]">FoxBowl</p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section> */}
-
-        {/* Image Showcase Section */}
-        {/* <section className="max-w-7xl mx-auto px-6 mb-20">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-white rounded-[30px] p-8 md:p-16 shadow-xl"
-          >
-            <h2 className="font-['Lexend'] text-[#4e2f1b] text-3xl md:text-4xl font-bold mb-10 text-center">
-              Premium Quality, Every Time
-            </h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              {[galleryImages[4], galleryImages[5], galleryImages[6]].filter(Boolean).map((img, index) => (
+              {/* Benefits Highlight - Changed to Soft Warm Layout instead of Dark Gradient */}
+              {product.benefits && product.benefits.length > 0 && (
                 <motion.div
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="relative rounded-[20px] overflow-hidden aspect-square group"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.6, delay: 0.2 }}
+                  className="bg-gradient-to-br from-orange-50 to-orange-100/50 border border-orange-200/50 rounded-[32px] sm:rounded-[40px] p-6 sm:p-10 md:p-14 shadow-sm relative overflow-hidden"
                 >
-                  <img 
-                    src={img} 
-                    alt={`Premium Makhana ${index + 1}`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
+                  <h2 className="font-['Lexend'] text-3xl font-bold mb-10 text-stone-800 relative z-10">Why You'll Love It</h2>
+                  <div className="grid gap-5 relative z-10">
+                    {product.benefits.slice(0, 6).map((benefit, index) => (
+                      <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: index * 0.1 + 0.3 }}
+                        key={index}
+                        className="flex items-center gap-4 bg-white/60 backdrop-blur-sm p-4 rounded-2xl border border-white/50 hover:bg-white transition-all duration-300 hover:translate-x-2 hover:shadow-sm group"
+                      >
+                        <CheckCircle2 className="text-primary shrink-0 transition-transform group-hover:scale-110" size={26} />
+                        <span className="font-semibold tracking-wide text-stone-700">{benefit}</span>
+                      </motion.div>
+                    ))}
+                  </div>
                 </motion.div>
-              ))}
+              )}
             </div>
-          </motion.div>
-        </section> */}
+          </section>
+        )}
       </main>
 
       <Footer />
