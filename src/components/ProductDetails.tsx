@@ -3,7 +3,7 @@ import { Link, useRoute } from "wouter";
 import { products } from "../data/products";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { ArrowLeft, Star, ExternalLink, Leaf, Package, Shield, CheckCircle2, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Star, ExternalLink, Leaf, Package, Shield, CheckCircle2, ShoppingBag, Users, BadgeCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 export function ProductDetails() {
@@ -11,11 +11,78 @@ export function ProductDetails() {
   const productId = params?.id;
   const product = products.find((p) => p.id === productId);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [currentReview, setCurrentReview] = useState(0);
+  const [isReviewAutoScrollPaused, setIsReviewAutoScrollPaused] = useState(false);
+  const [visibleCards, setVisibleCards] = useState(3);
   const galleryImages = product?.gallery || [product?.image].filter(Boolean) as string[];
+  const customerReviews = [
+    {
+      name: "Priya Sharma",
+      rating: 5,
+      text: "Amazing taste and very crunchy. Perfect healthy snack for daily munching.",
+      image: "https://images.unsplash.com/photo-1557296387-5358ad7997bb?q=80&w=757&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    },
+    {
+      name: "Rohit Verma",
+      rating: 5,
+      text: "Cheesy flavor is so good and not oily at all. Will definitely buy again.",
+      image: "https://images.unsplash.com/photo-1545167622-3a6ac756afa4?q=80&w=712&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    },
+    {
+      name: "Anjali Mehta",
+      rating: 4.5,
+      text: "Very tasty and fresh. Great option for kids and adults both.",
+      image: "https://images.unsplash.com/photo-1601288496920-b6154fe3626a?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    },
+    {
+      name: "Vikas Singh",
+      rating: 5,
+      text: "Super crunchy and light. Perfect with evening tea.",
+      image: "https://plus.unsplash.com/premium_photo-1671656349218-5218444643d8?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    },
+  ];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [productId]);
+
+  useEffect(() => {
+    const updateVisibleCards = () => {
+      if (window.innerWidth < 768) {
+        setVisibleCards(1);
+      } else if (window.innerWidth < 1024) {
+        setVisibleCards(2);
+      } else {
+        setVisibleCards(3);
+      }
+    };
+
+    updateVisibleCards();
+    window.addEventListener("resize", updateVisibleCards);
+    return () => window.removeEventListener("resize", updateVisibleCards);
+  }, []);
+
+  useEffect(() => {
+    if (isReviewAutoScrollPaused) return;
+
+    const intervalId = window.setInterval(() => {
+      setCurrentReview((prev) => (prev + 1) % customerReviews.length);
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [customerReviews.length, isReviewAutoScrollPaused]);
+
+  const nextReview = () => {
+    setCurrentReview((prev) => (prev + 1) % customerReviews.length);
+  };
+
+  const prevReview = () => {
+    setCurrentReview((prev) => (prev - 1 + customerReviews.length) % customerReviews.length);
+  };
+
+  const visibleReviews = Array.from({ length: visibleCards }, (_, i) => {
+    return customerReviews[(currentReview + i) % customerReviews.length];
+  });
 
   if (!product) {
     return (
@@ -220,8 +287,8 @@ export function ProductDetails() {
                       <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     </a>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <a href={product.flipkartUrl || "#"} target="_blank" rel="noreferrer" className="block cursor-pointer relative overflow-hidden group rounded-2xl">
+                    <div className="grid grid-cols-1 sm:grid-cols-1 gap-4">
+                      {/* <a href={product.flipkartUrl || "#"} target="_blank" rel="noreferrer" className="block cursor-pointer relative overflow-hidden group rounded-2xl">
                         <motion.button
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
@@ -233,7 +300,7 @@ export function ProductDetails() {
                           <ExternalLink size={18} className="opacity-50 group-hover:opacity-100 transition-opacity" />
                         </motion.button>
                         <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                      </a>
+                      </a> */}
 
                       <a href={product.meeshoUrl || "#"} target="_blank" rel="noreferrer" className="block cursor-pointer relative overflow-hidden group rounded-2xl">
                         <motion.button
@@ -256,7 +323,115 @@ export function ProductDetails() {
             </div>
           </motion.div>
         </section>
+        {/* Customer Reviews */}
+        <section className="max-w-[1400px] mx-auto px-6 lg:px-12 mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="bg-white/85 backdrop-blur-md rounded-[32px] sm:rounded-[40px] border border-orange-100 shadow-[0_12px_40px_rgb(0,0,0,0.04)] p-6 sm:p-10 md:p-12"
+          >
+            <h2 className="text-center font-['Lexend'] text-2xl sm:text-3xl font-bold text-stone-800 mb-8 sm:mb-10">
+              Customer Reviews
+            </h2>
 
+            <div className="mb-8 relative">
+              <div className="flex items-center justify-between mb-4">
+                <button
+                  onClick={prevReview}
+                  onMouseEnter={() => setIsReviewAutoScrollPaused(true)}
+                  onMouseLeave={() => setIsReviewAutoScrollPaused(false)}
+                  className="w-10 h-10 absolute top-1/2 -left-11 -translate-y-1/2 rounded-full border border-stone-300 flex items-center justify-center text-stone-700 hover:bg-stone-50 transition-colors"
+                  aria-label="Previous review"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  onClick={nextReview}
+                  onMouseEnter={() => setIsReviewAutoScrollPaused(true)}
+                  onMouseLeave={() => setIsReviewAutoScrollPaused(false)}
+                  className="w-10 h-10 absolute top-1/2 -right-11 -translate-y-1/2 rounded-full border border-stone-300 flex items-center justify-center text-stone-700 hover:bg-stone-50 transition-colors"
+                  aria-label="Next review"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentReview}
+                  initial={{ opacity: 0, x: 30 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -30 }}
+                  transition={{ duration: 0.25 }}
+                  className={`grid gap-4 ${visibleCards === 1 ? "grid-cols-1" : visibleCards === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}
+                >
+                  {visibleReviews.map((review, idx) => (
+                    <div key={`${review.name}-${idx}`} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+                      <div className="flex items-center gap-3 mb-3">
+                        <img
+                          src={review.image}
+                          alt={review.name}
+                          className="w-14 h-14 rounded-full object-cover border border-stone-200"
+                          loading="lazy"
+                        />
+                        <p className="font-bold text-stone-800">{review.name}</p>
+                      </div>
+                      <div className="flex items-center gap-1 text-[#FF7A00] mb-3">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            fill="currentColor"
+                            size={16}
+                            className={i < Math.floor(review.rating) ? "opacity-100" : "opacity-30"}
+                          />
+                        ))}
+                        <span className="ml-2 text-xs font-semibold text-stone-500">{review.rating}/5</span>
+                      </div>
+                      <p className="text-stone-600 text-sm leading-relaxed">{review.text}</p>
+                    </div>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="flex items-center justify-center gap-2 mt-4">
+                {customerReviews.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentReview(index)}
+                    className={`h-2.5 rounded-full transition-all ${index === currentReview ? "w-6 bg-primary" : "w-2.5 bg-stone-300 hover:bg-stone-400"}`}
+                    aria-label={`Go to review ${index + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 bg-gradient-to-r from-[#3a2314] to-[#5a341f] text-white rounded-2xl p-4 sm:p-5">
+              <div className="flex items-center gap-3 justify-center sm:justify-start">
+                <Star className="text-[#f7c59b]" fill="currentColor" size={22} />
+                <div>
+                  <p className="font-bold leading-tight">4.8 out of 5</p>
+                  <p className="text-xs text-orange-100">Overall Ratings</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 justify-center">
+                <Users className="text-[#f7c59b]" size={22} />
+                <div>
+                  <p className="font-bold leading-tight">1000+ Happy Customers</p>
+                  <p className="text-xs text-orange-100">Loved by snackers</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 justify-center sm:justify-end">
+                <BadgeCheck className="text-[#f7c59b]" size={22} />
+                <div>
+                  <p className="font-bold leading-tight">Quality You Can Trust</p>
+                  <p className="text-xs text-orange-100">Healthy & Crunchy</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </section>
         {/* Benefits & Details Section */}
         {(product.ingredients || product.benefits) && (
           <section className="max-w-[1400px] mx-auto px-6 lg:px-12 mb-20 relative">

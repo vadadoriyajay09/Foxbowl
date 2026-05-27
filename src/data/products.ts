@@ -123,7 +123,7 @@ export const products: Product[] = [
       product100g7,
     ],
     bgColor: "bg-[#e3cba8]/20",
-    amazonUrl: "https://amzn.in/d/07MdeE42",
+    amazonUrl: "https://www.amazon.in/dp/B0GPX65PTT?ref=cm_sw_r_cso_cp_apan_dp_0MGJKT6X828B44Q543A8&ref_=cm_sw_r_cso_cp_apan_dp_0MGJKT6X828B44Q543A8&social_share=cm_sw_r_cso_cp_apan_dp_0MGJKT6X828B44Q543A8",
     flipkartUrl: "https://flipkart.com",
     meeshoUrl: "https://www.meesho.com/foxbowl-high-protein-rosted-makhana-100g-healthy-snack-roasted-crunchy-with-cheese-masala-pouch/p/cwvzdi?ms=2&source=Meri+Shop",
     highlight: "Healthy Organic Bites",

@@ -28,7 +28,7 @@ export function Shop() {
         <section className="relative w-full py-10" data-section="shop-section">
           <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
             {/* Header Area */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-8">
               <div className="max-w-2xl">
                 <motion.p 
                   initial={{ opacity: 0, y: 10 }}
@@ -69,11 +69,6 @@ export function Shop() {
                     </button>
                   ))}
                 </div>
-                
-                <button className="flex items-center gap-2 bg-white border border-stone-200 text-stone-700 px-5 py-3 rounded-full hover:bg-orange-50 hover:text-primary hover:border-primary/30 transition-all font-semibold text-sm shadow-[0_2px_8px_rgb(0,0,0,0.04)]">
-                  <SlidersHorizontal size={18} />
-                  <span className="hidden sm:inline">Sort Option</span>
-                </button>
               </motion.div>
             </div>
 
