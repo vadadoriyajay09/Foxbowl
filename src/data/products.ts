@@ -6,19 +6,15 @@ import commonImage2 from "../assets/product/comanimage_for_all_producat/6.jpg";
 
 // 200g product images
 // @ts-ignore
-import product200gMain from "../assets/product/200g/1-Ca9J8Pji.jpg";
+import product200gMain from "../assets/product/200g/200gmain.png";
 // @ts-ignore
-import product200g1 from "../assets/product/200g/1.jpg";
+import product200g2 from "../assets/product/200g/2.png";
 // @ts-ignore
-import product200g2 from "../assets/product/200g/2.jpg";
+import product200g3 from "../assets/product/200g/3.png";
 // @ts-ignore
-import product200g3 from "../assets/product/200g/3.jpg";
+import product200g4 from "../assets/product/200g/4.png";
 // @ts-ignore
-import product200g4 from "../assets/product/200g/4.jpg";
-// @ts-ignore
-import product200g5 from "../assets/product/200g/5.jpg";
-// @ts-ignore
-import product200g7 from "../assets/product/200g/7.jpg";
+import product200g5 from "../assets/product/200g/5.png";
 
 // 100g product images
 // @ts-ignore
@@ -77,7 +73,6 @@ export const products: Product[] = [
       product200g3,
       product200g4,
       product200g5,
-      product200g7,
       commonImage2,
     ],
     bgColor: "bg-[#e3cba8]/20",
