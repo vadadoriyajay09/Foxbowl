@@ -1,73 +1,111 @@
-import { Star } from "lucide-react";
+import { useRef, useState } from "react";
+import { Star, ArrowUpRight, Filter } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Product } from "../data/products";
+import { useCardParallax } from "../hooks/useCardParallax";
 
 interface ProductCardProps {
   product: Product;
 }
 
+// Mouse-driven CSS 3D tilt kept per-card (cheap transform) — the floating
+// product-image accents are reserved for section-level ambient decoration,
+// not something we duplicate once per card in a grid.
 export function ProductCard({ product }: ProductCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const imgWrapRef = useRef<HTMLDivElement>(null);
+  const textWrapRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  useCardParallax(imgWrapRef, textWrapRef);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: py * -10, ry: px * 12 });
+  };
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+
   return (
-    <Link href={`/product/${product.id}`} className="block relative mt-[100px] mb-8">
+    <Link href={`/product/${product.id}`} className="block relative w-full [perspective:1400px]">
       <motion.div
-        whileHover={{ y: -8 }}
-        className="group relative flex flex-col items-center cursor-pointer bg-white rounded-[40px] px-6 pb-8 shadow-[0_15px_40px_-15px_rgba(0,0,0,0.05)] border-2 border-stone-200 hover:border-[#FF7A00] hover:shadow-[0_20px_50px_-12px_rgba(255,122,0,0.15)] transition-all duration-500 w-full"
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={resetTilt}
+        style={{
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          transition: "transform 300ms ease-out",
+        }}
+        whileHover={{ y: -6 }}
+        className="group relative flex flex-col items-center cursor-pointer overflow-hidden rounded-[28px] border border-cream-200 bg-cream-50/90 px-6 pb-8 pt-16 shadow-[0_20px_50px_-24px_rgba(41,26,15,0.25)] backdrop-blur-sm transition-shadow duration-500 hover:border-brand-300 hover:shadow-[0_28px_60px_-20px_rgba(255,122,0,0.28)]"
       >
-        {/* Floating Product Image (Using negative margin prevents overlapping text) */}
-        <div className="w-56 h-56 z-20 mt-[-80px] mb-6 transition-transform duration-500 group-hover:scale-110">
+        {product.badge && (
+          <span className="absolute left-5 top-5 z-20 rounded-full bg-charcoal-900 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-cream-50">
+            {product.badge}
+          </span>
+        )}
+
+        <div
+          className="pointer-events-none absolute inset-0 -z-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 20%, rgba(255,122,0,0.14), transparent 65%)",
+          }}
+        />
+
+        <div
+          ref={imgWrapRef}
+          style={{ transform: `translateZ(40px)`, willChange: "transform" }}
+          className="relative z-10 mb-6 h-52 w-52 transition-transform duration-500 group-hover:scale-[1.08]"
+        >
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-contain mix-blend-multiply"
+            style={{filter:`none`}}
+            className="h-full w-full object-contain mix-blend-multiply drop-shadow-[0_18px_28px_rgba(41,26,15,0.18)]"
           />
         </div>
 
-        {/* Content Container */}
-        <div className="flex flex-col items-center w-full relative z-10 text-center">
-
-          {/* Title */}
-          <h3 className="font-['Lexend'] text-stone-800 text-xl font-extrabold mb-1.5 px-2 leading-tight group-hover:text-[#FF7A00] transition-colors duration-300">
+        <div ref={textWrapRef} style={{ willChange: "transform" }} className="relative z-10 flex w-full flex-col items-center text-center">
+          <h3 className="font-display text-lg font-semibold leading-snug text-charcoal-800 px-2 group-hover:text-brand-600 transition-colors duration-300">
             {product.name}
           </h3>
 
-          {/* Subtitle / Description */}
           {product.highlight && (
-            <p className="text-stone-500 text-xs font-medium mb-3 px-4 leading-relaxed">
+            <p className="mt-1.5 px-4 font-body text-xs text-charcoal-600/80 leading-relaxed">
               {product.highlight}
             </p>
           )}
 
-          {/* Specs Layout (e.g. Size / Weight) */}
-          <div className="flex items-center gap-4 text-[10px] font-bold text-stone-400 mb-4 tracking-wider uppercase">
+          <div className="mt-4 flex items-center gap-4 font-body text-[10px] font-semibold uppercase tracking-wider text-charcoal-600/60">
             {product.weight && (
-              <span className="flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-stone-300"></span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-1 w-1 rounded-full bg-brand-400" />
                 {product.weight}
               </span>
             )}
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-stone-300"></span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-1 w-1 rounded-full bg-brand-400" />
               Organic
             </span>
           </div>
 
-          {/* Rating Stars - Small and perfectly centered */}
-          <div className="flex items-center gap-0.5 mb-6">
+          <div className="mt-4 flex items-center gap-0.5">
             {[...Array(5)].map((_, i) => (
-              <Star key={i} fill="#FF7A00" className="text-[#FF7A00]" size={14} />
+              <Star key={i} fill="#FF7A00" className="text-brand-500" size={13} />
             ))}
           </div>
 
-          {/* Pillow CTA Button (Replacing Add to Cart) border-style like the reference */}
-          <div className="mt-auto">
-            <button className="bg-transparent border-2 border-[#FF7A00] text-[#FF7A00] group-hover:bg-gradient-to-r group-hover:from-[#FF7A00] group-hover:to-[#FF5A00] group-hover:text-white px-8 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest shadow-sm group-hover:shadow-[0_8px_20px_rgba(255,122,0,0.3)] transition-all duration-300 transform group-hover:-translate-y-1">
-              View Details
-            </button>
+          <div className="mt-6 flex items-center gap-2 rounded-full border-2 border-brand-500 px-7 py-2.5 font-body text-xs font-bold uppercase tracking-widest text-brand-600 transition-all duration-300 group-hover:bg-brand-500 group-hover:text-white group-hover:shadow-[0_10px_24px_rgba(255,122,0,0.35)]">
+            View Details
+            <ArrowUpRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
-
         </div>
-
       </motion.div>
     </Link>
   );

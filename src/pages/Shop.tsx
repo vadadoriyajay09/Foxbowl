@@ -3,6 +3,10 @@ import { products } from "../data/products";
 import { ProductCard } from "../components/ProductCard";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
+import { SectionHeading } from "../components/ui-premium/SectionHeading";
+import { GlassCard } from "../components/ui-premium/GlassCard";
+import { FloatingObject } from "../components/ui-premium/FloatingObject";
+import { useGridReveal } from "../hooks/useGridReveal";
 import {Users, BadgeCheck, ChevronLeft, ChevronRight,Star } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import User1 from "../assets/user_image/user1.png"
@@ -92,52 +96,51 @@ export function Shop() {
     return true;
   });
 
+  const gridRef = useGridReveal<HTMLDivElement>([activeFilter, filteredProducts.length]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
-    <div className="min-h-screen font-['Inter',sans-serif] relative overflow-hidden">
+    <div className="min-h-screen font-body relative overflow-hidden bg-cream-50">
       <Navbar />
       <main className="pt-32 pb-24">
-        <section className="relative w-full py-10" data-section="shop-section">
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+        <section className="relative w-full py-10 overflow-hidden" data-section="shop-section">
+          <FloatingObject
+            shape="icosahedron"
+            color="#ff7a00"
+            size={220}
+            speed={0.8}
+            opacity={0.45}
+            className="absolute -right-10 top-0 pointer-events-none hidden lg:block"
+          />
+
+          <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12">
             {/* Header Area */}
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-8">
-              <div className="max-w-2xl">
-                <motion.p 
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-primary font-bold tracking-widest uppercase text-sm mb-3"
-                >
-                  Our Collection
-                </motion.p>
-                <motion.h1 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 }}
-                  className="font-['Lexend'] text-stone-800 text-5xl md:text-6xl font-bold leading-tight"
-                >
-                  Shop Premium Makhana
-                </motion.h1>
-              </div>
+              <SectionHeading
+                eyebrow="Our Collection"
+                heading="Shop Premium Makhana"
+                className="max-w-2xl"
+              />
 
-              {/* Filter UI Placeholder */}
-              <motion.div 
+              {/* Filter UI */}
+              <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 }}
                 className="flex items-center gap-4"
               >
-                <div className="hidden lg:flex bg-white rounded-full p-1.5 shadow-[0_4px_16px_rgb(0,0,0,0.04)] border border-stone-100">
+                <div className="hidden lg:flex bg-white rounded-full p-1.5 shadow-[0_4px_16px_rgb(0,0,0,0.04)] border border-cream-200">
                   {filters.map(f => (
-                    <button 
+                    <button
                       key={f}
                       onClick={() => setActiveFilter(f)}
                       className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
-                        activeFilter === f 
-                        ? 'bg-primary text-white shadow-md' 
-                        : 'text-stone-500 hover:text-stone-900 hover:bg-orange-50'
+                        activeFilter === f
+                        ? 'bg-brand-500 text-white shadow-md'
+                        : 'text-charcoal-600 hover:text-charcoal-900 hover:bg-brand-50'
                       }`}
                     >
                       {f}
@@ -150,61 +153,48 @@ export function Shop() {
             {/* Mobile Filter Scroll */}
             <div className="flex lg:hidden overflow-x-auto pb-6 mb-4 -mx-6 px-6 gap-3 no-scrollbar">
               {filters.map(f => (
-                <button 
+                <button
                   key={f}
                   onClick={() => setActiveFilter(f)}
                   className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm ${
-                    activeFilter === f 
-                    ? 'bg-primary text-white' 
-                    : 'bg-white border border-stone-200 text-stone-600'
+                    activeFilter === f
+                    ? 'bg-brand-500 text-white'
+                    : 'bg-white border border-cream-200 text-charcoal-600'
                   }`}
                 >
                   {f}
                 </button>
               ))}
             </div>
-            
-            {/* Product Grid - Staggered entrance */}
-            <motion.div 
-              initial="hidden"
-              animate="show"
-              variants={{
-                hidden: { opacity: 0 },
-                show: {
-                  opacity: 1,
-                  transition: { staggerChildren: 0.15 }
-                }
-              }}
+
+            {/* Product Grid - scroll-progress-driven reveal, reversible on scroll-up */}
+            <div
+              ref={gridRef}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12"
             >
               {filteredProducts.map((product) => (
-                <motion.div
-                  key={product.id}
-                  variants={{
-                    hidden: { opacity: 0, y: 40 },
-                    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 50 } }
-                  }}
-                  className="flex justify-center"
-                >
+                <div key={product.id} data-reveal-card className="flex justify-center">
                   <ProductCard product={product} />
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </section>
 
                 {/* Customer Reviews */}
         <section className="max-w-[1400px] mx-auto px-6 lg:px-12">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.5 }}
-            className="bg-white/85 backdrop-blur-md rounded-[32px] sm:rounded-[40px] border border-orange-100 shadow-[0_12px_40px_rgb(0,0,0,0.04)] p-6 sm:p-10 md:p-12"
+          <GlassCard
+            className="p-6 sm:p-10 md:p-12"
           >
-            <h2 className="text-center font-['Lexend'] text-2xl sm:text-3xl font-bold text-stone-800 mb-8 sm:mb-10">
+            <motion.h2
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.5 }}
+              className="text-center font-display text-2xl sm:text-3xl font-semibold text-charcoal-800 mb-8 sm:mb-10"
+            >
               Customer Reviews
-            </h2>
+            </motion.h2>
 
             <div className="mb-8 relative">
               <div className="flex items-center justify-between mb-4">
@@ -212,7 +202,7 @@ export function Shop() {
                   onClick={prevReview}
                   onMouseEnter={() => setIsReviewAutoScrollPaused(true)}
                   onMouseLeave={() => setIsReviewAutoScrollPaused(false)}
-                  className="w-10 h-10 absolute top-1/2 -left-11 -translate-y-1/2 rounded-full border border-stone-300 flex items-center justify-center text-stone-700 hover:bg-stone-50 transition-colors"
+                  className="w-10 h-10 absolute top-1/2 -left-11 -translate-y-1/2 rounded-full border border-charcoal-600/20 flex items-center justify-center text-charcoal-700 hover:bg-brand-50 transition-colors"
                   aria-label="Previous review"
                 >
                   <ChevronLeft size={18} />
@@ -221,7 +211,7 @@ export function Shop() {
                   onClick={nextReview}
                   onMouseEnter={() => setIsReviewAutoScrollPaused(true)}
                   onMouseLeave={() => setIsReviewAutoScrollPaused(false)}
-                  className="w-10 h-10 absolute top-1/2 -right-11 -translate-y-1/2 rounded-full border border-stone-300 flex items-center justify-center text-stone-700 hover:bg-stone-50 transition-colors"
+                  className="w-10 h-10 absolute top-1/2 -right-11 -translate-y-1/2 rounded-full border border-charcoal-600/20 flex items-center justify-center text-charcoal-700 hover:bg-brand-50 transition-colors"
                   aria-label="Next review"
                 >
                   <ChevronRight size={18} />
@@ -238,17 +228,17 @@ export function Shop() {
                   className={`grid gap-4 ${visibleCards === 1 ? "grid-cols-1" : visibleCards === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}
                 >
                   {visibleReviews.map((review, idx) => (
-                    <div key={`${review.name}-${idx}`} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+                    <div key={`${review.name}-${idx}`} className="rounded-2xl border border-cream-200 bg-white p-5 shadow-sm">
                       <div className="flex items-center gap-3 mb-3">
                         <img
                           src={review.image}
                           alt={review.name}
-                          className="w-14 h-14 rounded-full object-cover border border-stone-200"
+                          className="w-14 h-14 rounded-full object-cover border border-cream-200"
                           loading="lazy"
                         />
-                        <p className="font-bold text-stone-800">{review.name}</p>
+                        <p className="font-display font-semibold text-charcoal-800">{review.name}</p>
                       </div>
-                      <div className="flex items-center gap-1 text-[#FF7A00] mb-3">
+                      <div className="flex items-center gap-1 text-brand-500 mb-3">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
@@ -257,9 +247,9 @@ export function Shop() {
                             className={i < Math.floor(review.rating) ? "opacity-100" : "opacity-30"}
                           />
                         ))}
-                        <span className="ml-2 text-xs font-semibold text-stone-500">{review.rating}/5</span>
+                        <span className="ml-2 text-xs font-semibold text-charcoal-600/70">{review.rating}/5</span>
                       </div>
-                      <p className="text-stone-600 text-sm leading-relaxed">{review.text}</p>
+                      <p className="text-charcoal-600 text-sm leading-relaxed">{review.text}</p>
                     </div>
                   ))}
                 </motion.div>
@@ -270,37 +260,37 @@ export function Shop() {
                   <button
                     key={index}
                     onClick={() => setCurrentReview(index)}
-                    className={`h-2.5 rounded-full transition-all ${index === currentReview ? "w-6 bg-primary" : "w-2.5 bg-stone-300 hover:bg-stone-400"}`}
+                    className={`h-2.5 rounded-full transition-all ${index === currentReview ? "w-6 bg-brand-500" : "w-2.5 bg-charcoal-600/20 hover:bg-charcoal-600/40"}`}
                     aria-label={`Go to review ${index + 1}`}
                   />
                 ))}
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 bg-gradient-to-r from-[#3a2314] to-[#5a341f] text-white rounded-2xl p-4 sm:p-5">
+            <div className="grid sm:grid-cols-3 gap-3 sm:gap-4 bg-charcoal-900 text-cream-50 rounded-2xl p-4 sm:p-5">
               <div className="flex items-center gap-3 justify-center sm:justify-start">
-                <Star className="text-[#f7c59b]" fill="currentColor" size={22} />
+                <Star className="text-brand-300" fill="currentColor" size={22} />
                 <div>
-                  <p className="font-bold leading-tight">4.8 out of 5</p>
-                  <p className="text-xs text-orange-100">Overall Ratings</p>
+                  <p className="font-semibold leading-tight">4.8 out of 5</p>
+                  <p className="text-xs text-cream-100/70">Overall Ratings</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 justify-center">
-                <Users className="text-[#f7c59b]" size={22} />
+                <Users className="text-brand-300" size={22} />
                 <div>
-                  <p className="font-bold leading-tight">1000+ Happy Customers</p>
-                  <p className="text-xs text-orange-100">Loved by snackers</p>
+                  <p className="font-semibold leading-tight">1000+ Happy Customers</p>
+                  <p className="text-xs text-cream-100/70">Loved by snackers</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 justify-center sm:justify-end">
-                <BadgeCheck className="text-[#f7c59b]" size={22} />
+                <BadgeCheck className="text-brand-300" size={22} />
                 <div>
-                  <p className="font-bold leading-tight">Quality You Can Trust</p>
-                  <p className="text-xs text-orange-100">Healthy & Crunchy</p>
+                  <p className="font-semibold leading-tight">Quality You Can Trust</p>
+                  <p className="text-xs text-cream-100/70">Healthy & Crunchy</p>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </GlassCard>
         </section>
       </main>
       <Footer />
