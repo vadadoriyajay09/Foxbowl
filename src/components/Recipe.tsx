@@ -1,7 +1,15 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { GlassCard } from "./ui-premium/GlassCard";
+import { SectionHeading } from "./ui-premium/SectionHeading";
+import { FloatingObject } from "./ui-premium/FloatingObject";
 import Main_image from "../assets/contect/recipe_main.png"
 import Bowle from "../assets/contect/bowle.png"
+
+gsap.registerPlugin(ScrollTrigger);
 
 type LanguageBlock = {
   language: string;
@@ -67,62 +75,141 @@ export function Recipe() {
   const preparationImageSrc = Main_image;
   const bowlImageSrc = Bowle;
 
+  const posterWrapRef = useRef<HTMLDivElement>(null);
+  const stepsWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const poster = posterWrapRef.current;
+    if (poster) {
+      const img = poster.querySelector("img");
+      const tween = gsap.fromTo(
+        img,
+        { filter: "blur(14px)", scale: 1.12, opacity: 0.5 },
+        {
+          filter: "blur(0px)",
+          scale: 1,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: { trigger: poster, start: "top 90%", end: "top 35%", scrub: true },
+        }
+      );
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      };
+    }
+  }, []);
+
+  useEffect(() => {
+    const wrap = stepsWrapRef.current;
+    if (!wrap) return;
+
+    // Each language card advances as its own scroll-driven segment, so
+    // the reveal tracks scroll position directly rather than firing once.
+    const cards = gsap.utils.toArray<HTMLElement>(".recipe-card", wrap);
+    const tweens = cards.map((card) =>
+      gsap.fromTo(
+        card,
+        { y: 70, opacity: 0, filter: "blur(6px)" },
+        {
+          y: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          ease: "none",
+          scrollTrigger: { trigger: card, start: "top 92%", end: "top 55%", scrub: true },
+        }
+      )
+    );
+
+    const bowlTween = gsap.fromTo(
+      ".recipe-bowl-image",
+      { filter: "blur(12px)", scale: 1.15 },
+      {
+        filter: "blur(0px)",
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: ".recipe-bowl-card", start: "top 90%", end: "top 40%", scrub: true },
+      }
+    );
+    const bowlParallax = gsap.to(".recipe-bowl-image", {
+      yPercent: -10,
+      ease: "none",
+      scrollTrigger: { trigger: ".recipe-bowl-card", start: "top bottom", end: "bottom top", scrub: true },
+    });
+
+    return () => {
+      [...tweens, bowlTween, bowlParallax].forEach((tw) => {
+        tw.scrollTrigger?.kill();
+        tw.kill();
+      });
+    };
+  }, []);
+
   return (
     <>
       <Navbar />
-      <main className="bg-[#fff8f2] pt-[130px] pb-16 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="font-['Lexend'] text-3xl md:text-5xl text-[#4e2f1b] text-center mb-4">
-            Method Of Preparation
-          </h1>
-          <p className="text-center text-[#7b4b2f] mb-10">
-            Cheese Mania Makhana
-          </p>
+      <main className="relative overflow-hidden bg-gradient-to-b from-cream-50 via-cream-100 to-brand-50/30 pt-[130px] pb-24 px-6 md:px-10">
+        <FloatingObject
+          shape="torus"
+          color="#ffb066"
+          size={200}
+          speed={0.9}
+          opacity={0.3}
+          className="pointer-events-none absolute -right-12 top-40 hidden lg:block"
+        />
 
-          <section className="mb-8 rounded-2xl border border-[#f0d7c3] bg-white p-2 shadow-sm">
-            {preparationImageSrc ? (
-              <img
-                src={Main_image}
-                alt="Method of preparation poster"
-                className="w-full rounded-xl object-cover"
-              />
-            ) : (
-              <div className="h-[220px] md:h-[320px] rounded-xl border-2 border-dashed border-[#d8b89f] bg-[#fff3e8] grid place-items-center px-4 text-center text-[#8a5a3e]">
-                Add method poster image here
-              </div>
-            )}
-          </section>
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <SectionHeading
+            align="center"
+            eyebrow="From Our Kitchen"
+            heading="Method of Preparation"
+            subheading="Cheese Mania Makhana — roasted crisp, dressed generously, ready in minutes."
+            className="mx-auto mb-12 max-w-3xl"
+          />
 
-          <div className="grid gap-6 md:grid-cols-2 md:items-stretch">
+          <div ref={posterWrapRef}>
+            <GlassCard static className="mb-10 overflow-hidden p-2">
+              {preparationImageSrc ? (
+                <img
+                  src={Main_image}
+                  alt="Method of preparation poster"
+                  className="w-full rounded-2xl object-cover will-change-transform"
+                />
+              ) : (
+                <div className="grid h-[220px] place-items-center rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50 px-4 text-center text-charcoal-600 md:h-[320px]">
+                  Add method poster image here
+                </div>
+              )}
+            </GlassCard>
+          </div>
+
+          <div ref={stepsWrapRef} className="grid gap-6 md:grid-cols-2 md:items-stretch">
             {methodBlocks.map((block) => (
-              <section
-                key={block.language}
-                className="rounded-2xl border border-[#f0d7c3] bg-white p-5 md:p-7 shadow-sm"
-              >
-                <h2 className="text-xl md:text-2xl font-semibold text-[#4e2f1b]">
-                  {block.language} - {block.title}
+              <GlassCard key={block.language} className="recipe-card p-5 md:p-7">
+                <h2 className="font-display text-xl font-semibold text-charcoal-800 md:text-2xl">
+                  {block.language} — {block.title}
                 </h2>
-                <ol className="mt-4 list-decimal pl-5 text-[#5f3b24] space-y-2 leading-relaxed">
+                <ol className="mt-4 list-decimal space-y-2 pl-5 font-body leading-relaxed text-charcoal-600">
                   {block.steps.map((step) => (
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
-              </section>
+              </GlassCard>
             ))}
 
-            <section className="relative min-h-0 overflow-hidden rounded-2xl border border-[#f0d7c3] bg-white p-2 shadow-sm">
+            <GlassCard className="recipe-bowl-card relative min-h-[320px] overflow-hidden p-2">
               {bowlImageSrc ? (
                 <img
                   src={bowlImageSrc}
                   alt="Cheese makhana bowl"
-                  className="absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] rounded-xl object-cover"
+                  className="recipe-bowl-image absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] rounded-2xl object-cover will-change-transform"
                 />
               ) : (
-                <div className="h-full min-h-[320px] rounded-xl border-2 border-dashed border-[#d8b89f] bg-[#fff3e8] grid place-items-center px-4 text-center text-[#8a5a3e]">
+                <div className="grid h-full min-h-[320px] place-items-center rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50 px-4 text-center text-charcoal-600">
                   Add bowl image here (last card)
                 </div>
               )}
-            </section>
+            </GlassCard>
           </div>
         </div>
       </main>

@@ -1,31 +1,107 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Link } from "wouter";
+import { Leaf, ShieldCheck, HeartPulse } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { GlassCard } from "./ui-premium/GlassCard";
 import cateringImage from "../assets/homepage/8.jpg";
 import cateringImage2 from "../assets/homepage/6.png";
 import cateringImage3 from "../assets/homepage/7.png";
 
-const backgroundImages = [
-  cateringImage,
-  cateringImage2,
-  cateringImage3,
+gsap.registerPlugin(ScrollTrigger);
+
+const backgroundImages = [cateringImage, cateringImage2, cateringImage3];
+
+const purityPoints = [
+  { icon: HeartPulse, text: "Hygienic — increase health & stamina" },
+  { icon: Leaf, text: "Cholesterol free" },
+  { icon: ShieldCheck, text: "Increase Immunity — Gluten free" },
 ];
 
 export function Catering() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const cardWrapRef = useRef<HTMLDivElement>(null);
+  const tintRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % backgroundImages.length);
-    }, 5000); // Change slide every 5 seconds
+    }, 5000);
 
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (!sectionRef.current) return;
+
+    // Background drifts up slower than the card drifts up faster, so the
+    // slider and the glass card visibly separate in depth as the section
+    // scrolls through, rather than moving as one flat plane.
+    const bgParallax = gsap.fromTo(
+      bgRef.current,
+      { yPercent: -8 },
+      {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
+
+    const cardParallax = gsap.fromTo(
+      cardWrapRef.current,
+      { yPercent: 14 },
+      {
+        yPercent: -14,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
+
+    // Mood shift: warm dark tint deepens through the scroll, keyed purely
+    // to progress rather than a fixed timed fade.
+    const tintShift = gsap.fromTo(
+      tintRef.current,
+      { opacity: 0.5 },
+      {
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "center center",
+          scrub: true,
+        },
+      }
+    );
+
+    return () => {
+      [bgParallax, cardParallax, tintShift].forEach((tw) => {
+        tw.scrollTrigger?.kill();
+        tw.kill();
+      });
+    };
+  }, []);
+
   return (
-    <section className="relative w-full h-[800px] md:h-[700px] overflow-hidden" data-section="catering">
-      {/* Background Image Slider */}
-      <div className="absolute inset-0">
+    <section
+      ref={sectionRef}
+      className="relative h-[820px] w-full overflow-hidden md:h-[720px]"
+      data-section="catering"
+    >
+      <div ref={bgRef} className="absolute inset-0 will-change-transform">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentSlide}
@@ -35,62 +111,67 @@ export function Catering() {
             transition={{ duration: 1.5, ease: "easeInOut" }}
             className="absolute inset-0"
           >
-            <img 
-              src={backgroundImages[currentSlide]} 
-              alt={`Catering Background ${currentSlide + 1}`} 
-              className="w-full h-full object-cover brightness-75"
+            <img
+              src={backgroundImages[currentSlide]}
+              alt={`Catering Background ${currentSlide + 1}`}
+              className="h-full w-full object-cover"
             />
           </motion.div>
         </AnimatePresence>
+        <div
+          ref={tintRef}
+          className="absolute inset-0 bg-gradient-to-r from-charcoal-900/70 via-charcoal-900/35 to-transparent"
+        />
       </div>
-      
-      {/* Static Card Overlay */}
-      <div className="absolute inset-0 flex items-center justify-start md:justify-center px-6 md:px-12 z-10">
-        <div className="max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="md:col-start-1 md:pl-16 py-20 md:py-0">
-               <motion.div 
-                 initial={{ opacity: 0, y: 30 }}
-                 whileInView={{ opacity: 1, y: 0 }}
-                 viewport={{ once: true }}
-                 transition={{ duration: 0.8 }}
-                 className="bg-white/95 backdrop-blur-sm p-8 md:p-12 rounded-[40px] md:max-w-lg shadow-2xl border border-white/50"
-               >
-                 <h2 className="font-['Lexend'] text-[#4d2b1c] text-3xl md:text-5xl font-semibold leading-tight mb-2 tracking-tight">
-                   Indian & Natural Touch
-                 </h2>
-                 <p className="font-['Golos_Text'] text-[#dd6b26] text-lg md:text-xl font-semibold leading-snug mb-5 italic">
-                   Nature's Gift, Truly Pure Taste
-                 </p>
-                 <p className="font-['Golos_Text'] text-[#685039] text-base md:text-[18px] leading-relaxed mb-6">
-                   Carefully handpicked premium Makhana free from chemicals, Full of purity.
-                 </p>
-                 <ul className="font-['Golos_Text'] text-[#685039] text-[15px] md:text-[17px] leading-relaxed space-y-2.5 mb-8 pl-1">
-                   <li className="flex items-start gap-2">
-                     <span className="text-[#dd6b26] mt-1.5 shrink-0">•</span>
-                     <span>Hygienic - increase health & stamina</span>
-                   </li>
-                   <li className="flex items-start gap-2">
-                     <span className="text-[#dd6b26] mt-1.5 shrink-0">•</span>
-                     <span>Cholesterol free</span>
-                   </li>
-                   <li className="flex items-start gap-2">
-                     <span className="text-[#dd6b26] mt-1.5 shrink-0">•</span>
-                     <span>Increase Immunity - Gluten free</span>
-                   </li>
-                 </ul>
-                 <div className="pt-2">
-                   <Link href="/contact">
-                     <motion.button 
-                       whileHover={{ scale: 1.05 }}
-                       whileTap={{ scale: 0.95 }}
-                       className="w-full sm:w-auto bg-[#dd6b26] hover:bg-[#c2581d] text-[#faddc7] font-semibold text-lg px-10 py-3.5 rounded-full transition-colors shadow-lg"
-                     >
-                       Contact Us
-                     </motion.button>
-                   </Link>
-                 </div>
-               </motion.div>
-            </div>
+
+      <div className="absolute inset-0 z-10 flex items-center px-6 md:px-12">
+        <div className="mx-auto w-full max-w-7xl">
+          <div ref={cardWrapRef} className="max-w-lg will-change-transform">
+            <GlassCard className="p-8 md:p-12">
+              <span className="font-body text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">
+                Catering &amp; Bulk Orders
+              </span>
+
+              <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-charcoal-800 md:text-5xl">
+                Indian &amp; Natural Touch
+              </h2>
+
+              <p className="mt-4 font-body text-lg font-semibold italic leading-snug text-brand-600 md:text-xl">
+                Nature's Gift, Truly Pure Taste
+              </p>
+
+              <p className="mt-5 font-body text-base leading-relaxed text-charcoal-700 md:text-[18px]">
+                Carefully handpicked premium Makhana free from chemicals, full
+                of purity.
+              </p>
+
+              <ul className="mt-6 space-y-3">
+                {purityPoints.map(({ icon: Icon, text }) => (
+                  <li
+                    key={text}
+                    className="flex items-start gap-3 font-body text-[15px] leading-relaxed text-charcoal-700 md:text-[17px]"
+                  >
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+                      <Icon size={14} />
+                    </span>
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-8">
+                <Link href="/contact">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-full rounded-full bg-brand-500 px-10 py-3.5 font-body text-lg font-semibold text-white shadow-lg transition-colors hover:bg-brand-600 sm:w-auto"
+                  >
+                    Contact Us
+                  </motion.button>
+                </Link>
+              </div>
+            </GlassCard>
+          </div>
         </div>
       </div>
     </section>

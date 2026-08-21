@@ -18,7 +18,7 @@ import product200g5 from "../assets/product/200g/5.png";
 
 // 100g product images
 // @ts-ignore
-import product100g1 from "../assets/product/100g/1.jpeg";
+import product100g1 from "../assets/product/100g/1.png";
 // @ts-ignore
 import product100g2 from "../assets/product/100g/2.jpeg";
 // @ts-ignore
