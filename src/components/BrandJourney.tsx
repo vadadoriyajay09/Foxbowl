@@ -268,7 +268,10 @@ export function BrandJourney() {
     };
   }, []);
 
+  // The wrapper div keeps GSAP's pin-spacer inside a React-owned parent, so
+  // React can unmount the section even though ScrollTrigger re-parented it.
   return (
+    <div>
     <section
       ref={sectionRef}
       data-section="brand-journey"
@@ -302,5 +305,6 @@ export function BrandJourney() {
         </div>
       ))}
     </section>
+    </div>
   );
 }
